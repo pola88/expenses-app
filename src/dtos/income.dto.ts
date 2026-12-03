@@ -14,7 +14,9 @@ export const createIncomeSchema = baseIncomeSchema.refine(
   { message: 'recurringDay es requerido cuando isRecurring es true', path: ['recurringDay'] }
 );
 
-export const updateIncomeSchema = baseIncomeSchema.partial();
+export const updateIncomeSchema = baseIncomeSchema
+  .extend({ recurringActive: z.boolean() })
+  .partial();
 
 export type CreateIncomeInput = z.infer<typeof createIncomeSchema>;
 export type UpdateIncomeInput = z.infer<typeof updateIncomeSchema>;

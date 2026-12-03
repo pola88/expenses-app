@@ -15,7 +15,9 @@ export const createExpenseSchema = baseExpenseSchema.refine(
   { message: 'recurringDay es requerido cuando isRecurring es true', path: ['recurringDay'] }
 );
 
-export const updateExpenseSchema = baseExpenseSchema.partial();
+export const updateExpenseSchema = baseExpenseSchema
+  .extend({ recurringActive: z.boolean() })
+  .partial();
 
 export type CreateExpenseInput = z.infer<typeof createExpenseSchema>;
 export type UpdateExpenseInput = z.infer<typeof updateExpenseSchema>;

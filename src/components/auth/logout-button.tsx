@@ -1,20 +1,20 @@
 'use client';
 
 import { signOut } from 'next-auth/react';
-import { LogOut } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { useTranslations } from 'next-intl';
+import { Button } from '@/components/ui/button';
 
-export function LogoutButton({ className }: { className?: string }) {
+export function LogoutButton() {
+  const t = useTranslations('settings');
+
   return (
-    <button
+    <Button
+      variant="outline"
+      size="md"
       onClick={() => signOut({ callbackUrl: '/login' })}
-      className={cn(
-        'flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground transition-colors hover:bg-background hover:text-foreground',
-        className
-      )}
+      className="h-11 self-start font-medium text-expense hover:text-expense md:h-[38px]"
     >
-      <LogOut className="h-4 w-4 shrink-0" />
-      Cerrar sesión
-    </button>
+      {t('logout')}
+    </Button>
   );
 }

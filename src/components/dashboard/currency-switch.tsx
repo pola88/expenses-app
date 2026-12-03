@@ -1,28 +1,19 @@
 'use client';
 
-import { useCurrency, type Currency } from '@/components/currency-provider';
+import { useCurrency } from '@/components/currency-provider';
+import { CURRENCY_OPTIONS } from '@/lib/constants';
 import { MyToggle } from '../toggle';
 
-const CURRENCIES = [
-  {
-    value: 'ARS',
-    label: 'ARS',
-  },
-  {
-    value: 'USD',
-    label: 'USD',
-  },
-];
-
 export function CurrencySwitch({ className }: { className?: string }) {
-  const { currency: value, setCurrency: onChange } = useCurrency();
+  const { currency, setCurrency } = useCurrency();
 
   return (
     <MyToggle
       className={className}
-      items={CURRENCIES}
-      onChange={(newValue) => onChange(newValue as Currency)}
-      currentValue={value}
+      items={CURRENCY_OPTIONS}
+      onChange={setCurrency}
+      currentValue={currency}
+      mono
     />
   );
 }

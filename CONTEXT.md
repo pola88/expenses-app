@@ -50,10 +50,10 @@ La fuente de verdad es `prisma/schema.prisma`. Leelo antes de tocar datos.
 
 ```
 src/
-├── actions/        ← hooks de TanStack Query (api-calls.tsx) y server action de idioma
+├── actions/        ← hooks de TanStack Query (api-calls, movements, settings) y server action de idioma
 ├── app/
 │   ├── (auth)/     ← login, register
-│   ├── (app)/      ← dashboard, transactions, income, exchanges, settings
+│   ├── (app)/      ← dashboard, transactions, exchanges, settings
 │   └── api/        ← API routes
 ├── components/
 │   ├── ui/         ← shadcn/ui y piezas base
@@ -61,6 +61,8 @@ src/
 │   ├── dashboard/  ← balance, gráficos, templates recurrentes
 │   ├── movement/   ← filas y listas de movimientos
 │   ├── quick-add/  ← formularios de gasto, ingreso y cambio
+│   ├── exchanges/    ← tabla de /exchanges
+│   ├── settings/     ← partes de /settings
 │   ├── summary/    ← resumen por moneda
 │   └── transactions/ ← partes de /transactions
 ├── dtos/           ← schemas Zod
@@ -99,19 +101,19 @@ src/
 14. **Providers** — TanStack Query + Sonner
 15. **Dashboard page** — BalanceCard + ExpensesByCategory + MonthlyEvolution (6 meses) + MovementList
 16. **Auth pages** — `/login` y `/register` con RHF + Zod + NextAuth signIn; registro crea o se une a household
-17. **IncomeForm** — monto, moneda, descripción, tipo variable/recurrente con selector de día
-18. **ExchangeForm** — fromCurrency/Amount, toCurrency/Amount, exchangeRate con cálculo automático visual + botón invertir
+17. **IncomeForm** — monto, moneda, descripción, tipo variable/recurrente con selector de día. Comparte `AmountField` y `RecurrenceFields` con ExpenseForm
+18. **ExchangeForm** — entregás, cotización y comisión. El monto recibido siempre se calcula (`lib/exchange.ts`), no se edita a mano
 19. **Página /transactions** — lista unificada con filtros por tipo (gasto/ingreso/cambio) y moneda (ARS/USD)
-20. **Página /income** — lista con totales ARS/USD + filtros + gestión de templates recurrentes (editar/pausar/reanudar)
+20. **/income** — redirige a /transactions?type=income. Los recurrentes de gastos e ingresos se gestionan en el panel "Gestionar" de /transactions
 21. **Página /exchanges** — historial de cambios con rate y dirección
 22. **/settings/categories** — CRUD completo (ícono, color, nombre) con confirmación de borrado
 23. **/settings/household** — ver miembros con avatar, copiar ID de invitación
 24. **i18n** — next-intl integrado con language toggle
 25. **Ingresos recurrentes** — modelo de templates + auto-sync mensual vía `syncRecurringIncomes` (llamado desde wallet query)
-26. **Totales en /transactions** — cards ARS/USD visibles al filtrar por Gasto, Ingreso o Cambio
-27. **Totales en /exchanges** — cards ARS/USD con volumen total cambiado de cada moneda
+26. **Totales en /transactions** — cards ARS/USD visibles al filtrar por Gasto, Ingreso o Cambio (en Cambio: flujo neto)
+27. **Totales en /exchanges** — USD vendidos, USD comprados y cotización promedio de venta
 28. **Paginado** — componente `Pagination` reutilizable (chevrons, touch-friendly); aplicado en /exchanges y /transactions
-29. **Gastos recurrentes** — mismo patrón template/instancia que ingresos: `isRecurring`, `recurringDay`, `recurringActive`, `recurringSourceId` en `Expense`. Auto-sync en `getWalletBalance`. Templates visibles y editables en /transactions cuando filtro es "Gasto"
+29. **Gastos recurrentes** — mismo patrón template/instancia que ingresos: `isRecurring`, `recurringDay`, `recurringActive`, `recurringSourceId` en `Expense`. Auto-sync en `getWalletBalance`. Se editan, pausan y reanudan desde el panel "Gestionar" de /transactions
 30. **Movimiento del mes** — `WalletSummary.month.exchanges` (efecto neto de los cambios sobre cada moneda) + `month.net` (`ingresos − gastos + cambios` por moneda). Muestra cuánto varió el saldo de cada moneda ese mes contando exchanges. Statement por moneda (Ingresos/Gastos/Cambios/Resultado) en `components/summary/currency-statement.tsx` y líneas "Cambios"/"Resultado" en el `/resumen` de Telegram. Sin comisión de exchange (usa `fromAmount`/`toAmount` directo, igual que `getWalletBalance`)
 31. **Bot de Telegram** — vinculación en /settings/telegram y comandos en `lib/telegram/commands`
 

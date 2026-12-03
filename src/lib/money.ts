@@ -17,3 +17,12 @@ export function formatMoney(amount: string | number | Decimal, currency: 'ARS' |
 export function formatRate(rate: string | number | Decimal): string {
   return esAR.format(new Decimal(rate.toString()).toNumber());
 }
+
+/** Monto corto para mobile: los ARS desde 1.000 van sin decimales. */
+export function formatShortAmount(amount: string | number | Decimal, currency: 'ARS' | 'USD') {
+  const value = new Decimal(amount.toString());
+  if (currency === 'ARS' && value.abs().gte(1000)) {
+    return value.toNumber().toLocaleString('es-AR', { maximumFractionDigits: 0 });
+  }
+  return formatAmount(value);
+}

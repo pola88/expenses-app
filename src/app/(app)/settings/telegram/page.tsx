@@ -1,86 +1,97 @@
 'use client';
 
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { Send, RefreshCw } from 'lucide-react';
-import { Skeleton } from '@/components/ui/skeleton';
+import { useTelegramLink } from '@/actions/settings';
+import { RowsSkeleton } from '@/components/rows-skeleton';
+import { SettingsCard, SettingsSection } from '@/components/settings/settings-section';
 import { Button } from '@/components/ui/button';
-import { apiFetch } from '@/lib/fetch';
-
-type LinkStatus = { linked: boolean };
-type LinkCode = { code: string; deepLink: string | null; expiresInMinutes: number };
+import { cn } from '@/lib/utils';
 
 export default function TelegramPage() {
   const t = useTranslations('settings.telegram');
-  const queryClient = useQueryClient();
+  const { linked, isLoading, generate, refresh } = useTelegramLink();
 
-  const { data, isLoading } = useQuery<LinkStatus>({
-    queryKey: ['telegram-link'],
-    queryFn: () => apiFetch<LinkStatus>('/api/telegram/link'),
-  });
+  if (isLoading) return <RowsSkeleton />;
 
-  const mutation = useMutation({
-    mutationFn: () => apiFetch<LinkCode>('/api/telegram/link', { method: 'POST' }),
-  });
+  if (linked) {
+    return (
+      <SettingsSection title={t('title')}>
+        <SettingsCard className="flex flex-col gap-1 py-4">
+          <p className="text-sm font-medium text-income">{t('linkedTitle')}</p>
+          <p className="text-[13px] text-secondary-foreground">{t('linkedDescription')}</p>
+        </SettingsCard>
+      </SettingsSection>
+    );
+  }
 
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ['telegram-link'] });
+  const code = generate.data;
+  const currentStep = code ? 2 : 1;
+  const steps = [
+    { n: 1, title: t('step1Title'), description: t('step1Description') },
+    { n: 2, title: t('step2Title'), description: t('step2Description') },
+    { n: 3, title: t('step3Title'), description: t('step3Description') },
+  ];
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4 md:p-6">
-      <h1 className="text-xs font-semibold tracking-widest text-muted-foreground uppercase">
-        {t('title')}
-      </h1>
+    <SettingsSection title={t('title')} description={t('notLinkedDescription')}>
+      <SettingsCard className="py-1.5">
+        <ol className="divide-y divide-border-soft">
+          {steps.map(({ n, title, description }) => (
+            <li
+              key={n}
+              aria-current={n === currentStep ? 'step' : undefined}
+              className="flex gap-3.5 py-4"
+            >
+              <span
+                className={cn(
+                  'flex size-7 shrink-0 items-center justify-center rounded-full font-mono text-xs font-semibold',
+                  n === currentStep
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-muted text-secondary-foreground'
+                )}
+              >
+                {n}
+              </span>
+              <div className="flex flex-col gap-1 pt-1">
+                <span className="text-sm font-medium">{title}</span>
+                <span className="text-[13px] text-secondary-foreground">{description}</span>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </SettingsCard>
 
-      {isLoading ? (
-        <Skeleton className="h-32 rounded-xl" />
-      ) : data?.linked ? (
-        <div className="flex flex-col gap-3 rounded-xl border border-border bg-background px-4 py-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
-              <Send className="h-4 w-4" />
-            </div>
-            <div>
-              <p className="text-sm font-medium">{t('linkedTitle')}</p>
-              <p className="text-xs text-muted-foreground">{t('linkedDescription')}</p>
-            </div>
+      {code ? (
+        <div className="flex flex-col gap-2.5">
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <code className="min-w-0 flex-1 truncate rounded-[9px] border bg-sidebar px-3 font-mono text-sm leading-[38px]">
+              /start {code.code}
+            </code>
+            {code.deepLink && (
+              <Button asChild size="md" className="h-10">
+                <a href={code.deepLink} target="_blank" rel="noopener noreferrer">
+                  {t('openInTelegram')}
+                </a>
+              </Button>
+            )}
+          </div>
+          <div className="flex items-center justify-between gap-3 text-[13px] text-secondary-foreground">
+            <span>{t('expiresIn', { minutes: code.expiresInMinutes })}</span>
+            <Button variant="outline" size="row" onClick={refresh} className="h-10 md:h-8">
+              {t('checkStatus')}
+            </Button>
           </div>
         </div>
       ) : (
-        <div className="flex flex-col gap-3 rounded-xl border border-border bg-background px-4 py-4">
-          <p className="text-sm text-muted-foreground">{t('notLinkedDescription')}</p>
-
-          {mutation.data ? (
-            <div className="flex flex-col gap-2">
-              {mutation.data.deepLink && (
-                <Button asChild>
-                  <a href={mutation.data.deepLink} target="_blank" rel="noopener noreferrer">
-                    <Send className="h-4 w-4" />
-                    {t('openInTelegram')}
-                  </a>
-                </Button>
-              )}
-              <code className="truncate rounded-lg border border-border bg-muted px-3 py-2 font-mono text-xs">
-                /start {mutation.data.code}
-              </code>
-              <p className="text-xs text-muted-foreground">
-                {t('expiresIn', { minutes: mutation.data.expiresInMinutes })}
-              </p>
-              <Button variant="outline" size="sm" onClick={refresh} className="gap-1.5 self-start">
-                <RefreshCw className="h-3.5 w-3.5" />
-                {t('checkStatus')}
-              </Button>
-            </div>
-          ) : (
-            <Button
-              onClick={() => mutation.mutate()}
-              disabled={mutation.isPending}
-              className="self-start"
-            >
-              {mutation.isPending ? t('generating') : t('generateCode')}
-            </Button>
-          )}
-        </div>
+        <Button
+          size="md"
+          onClick={() => generate.mutate()}
+          disabled={generate.isPending}
+          className="h-11 self-start md:h-10"
+        >
+          {generate.isPending ? t('generating') : t('generateCode')}
+        </Button>
       )}
-    </div>
+    </SettingsSection>
   );
 }

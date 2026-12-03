@@ -1,68 +1,68 @@
-import type { ReactNode } from 'react';
+import Decimal from 'decimal.js';
 import { useTranslations } from 'next-intl';
-import { formatMoney, formatRate } from '@/lib/money';
+import { formatAmount, formatRate, formatShortAmount } from '@/lib/money';
 import type { Movement } from '@/types/movement';
 
 type RowView = {
   icon: string;
-  iconClassName: string;
-  title: ReactNode;
-  extra?: ReactNode;
-  amount?: { value: string; className: string; currency: 'ARS' | 'USD' };
+  /** Color de la categoría; sin esto el ícono usa `iconClassName`. */
+  iconColor?: string;
+  iconClassName?: string;
+  title: string;
+  /** Detalle debajo del título. */
+  meta?: string;
+  category: string;
+  amount: { value: string; short: string; currency: string; className: string };
 };
-
-const stripCurrency = (value: string) => value.replace(/^(ARS|USD)\$ /, '');
 
 export const useRowView = (movement: Movement): RowView => {
   const t = useTranslations('dashboard.movement');
 
-  if (movement.type === 'expense') {
+  if (movement.type === 'exchange') {
+    const { fromAmount, fromCurrency, toAmount, toCurrency } = movement;
+    const commission = formatCommission(movement);
     return {
-      icon: movement.category.icon,
-      iconClassName: 'bg-muted',
-      title: movement.description || movement.category.name,
+      icon: '⇄',
+      iconClassName: 'bg-muted text-secondary-foreground',
+      title: fromCurrency === 'USD' ? t('sellUsd') : t('buyUsd'),
+      meta: [`$1 = ${formatRate(movement.exchangeRate)}`, commission].filter(Boolean).join(' · '),
+      category: t('exchange'),
       amount: {
-        value: `-${stripCurrency(formatMoney(movement.amount, movement.currency))}`,
-        className: 'text-destructive',
-        currency: movement.currency,
+        value: `${formatAmount(fromAmount)} → ${formatAmount(toAmount)}`,
+        short: `${formatShortAmount(fromAmount, fromCurrency)} → ${formatShortAmount(toAmount, toCurrency)}`,
+        currency: `${fromCurrency} → ${toCurrency}`,
+        className: 'text-foreground',
       },
     };
   }
 
-  if (movement.type === 'income') {
-    return {
-      icon: '↑',
-      iconClassName: 'bg-green-50',
-      title: movement.description,
-      extra: movement.isRecurring ? (
-        <span className="rounded border px-1 py-0.5 text-[10px] text-muted-foreground">
-          {t('recurring')}
-        </span>
-      ) : null,
-      amount: {
-        value: `+${stripCurrency(formatMoney(movement.amount, movement.currency))}`,
-        className: 'text-green-700',
-        currency: movement.currency,
-      },
-    };
-  }
-
-  const hasCommission = parseFloat(movement.commissionValue) > 0;
-  const commission = hasCommission
-    ? movement.commissionType === 'pct'
-      ? ` · ${formatRate(movement.commissionValue)}%`
-      : ` · ${formatMoney(movement.commissionValue, movement.toCurrency)}`
-    : '';
+  const isIncome = movement.type === 'income';
+  const sign = isIncome ? '+' : '−';
 
   return {
-    icon: '⇄',
-    iconClassName: 'bg-muted',
-    title: `${formatMoney(movement.fromAmount, movement.fromCurrency)} → ${formatMoney(movement.toAmount, movement.toCurrency)}`,
-    extra: (
-      <span className="text-xs text-muted-foreground">
-        $1 = {formatRate(movement.exchangeRate)}
-        {commission}
-      </span>
-    ),
+    ...(isIncome
+      ? { icon: '↑', iconClassName: 'bg-income-tint text-income', category: t('income') }
+      : {
+          icon: movement.category.icon,
+          iconColor: movement.category.color,
+          category: movement.category.name,
+        }),
+    title: movement.description || (isIncome ? t('income') : movement.category.name),
+    meta: movement.recurringSourceId ? t('recurring') : undefined,
+    amount: {
+      value: `${sign} ${formatAmount(movement.amount)}`,
+      short: `${sign} ${formatShortAmount(movement.amount, movement.currency)}`,
+      currency: movement.currency,
+      className: isIncome ? 'text-income' : 'text-expense',
+    },
   };
+};
+
+type Commission = { commissionType: string; commissionValue: string; toCurrency: string };
+
+/** Comisión legible, o vacío si el cambio no tuvo. */
+export const formatCommission = ({ commissionType, commissionValue, toCurrency }: Commission) => {
+  if (new Decimal(commissionValue).lte(0)) return '';
+  const value = formatAmount(commissionValue);
+  return commissionType === 'pct' ? `${value} %` : `${value} ${toCurrency}`;
 };

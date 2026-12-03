@@ -1,5 +1,6 @@
 import { apiHandler, ok } from '@/lib/api';
 import { categoryRepository } from '@/repositories/category.repository';
+import { monthBounds, parseMonthParam } from '@/lib/month';
 import { z } from 'zod';
 
 const createCategorySchema = z.object({
@@ -8,7 +9,11 @@ const createCategorySchema = z.object({
   color: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
 });
 
-export const GET = apiHandler(async (_, { householdId }) => {
+export const GET = apiHandler(async (req, { householdId }) => {
+  const { searchParams } = new URL(req.url);
+  if (searchParams.get('usage') === 'true') {
+    return ok(await categoryRepository.findWithUsage(householdId, monthBounds(parseMonthParam())));
+  }
   return ok(await categoryRepository.findByHousehold(householdId));
 });
 

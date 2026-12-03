@@ -1,98 +1,66 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
 import { useState, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
-import Decimal from 'decimal.js';
-import type { MovementExchange } from '@/types/movement';
-import { apiFetch } from '@/lib/fetch';
-import { MovementItem } from '@/components/movement/movement-item';
-import { Skeleton } from '@/components/ui/skeleton';
+import { useGetAllExchanges } from '@/actions/api-calls';
+import { AddButton } from '@/components/dashboard/add-button';
+import { EmptyState } from '@/components/empty-state';
+import { ExchangeTable } from '@/components/exchanges/exchange-table';
+import { MovementList } from '@/components/movement/movement-list';
+import { PageContainer, PageHeader } from '@/components/page-header';
+import { RowsSkeleton } from '@/components/rows-skeleton';
+import { StatCards } from '@/components/stat-cards';
 import { Pagination } from '@/components/ui/pagination';
 import { PAGE_SIZE } from '@/lib/constants';
-import { formatAmount } from '@/lib/money';
+import { useExchangeTotals } from '@/lib/hooks/useExchangeTotals';
+import { formatAmount, formatRate } from '@/lib/money';
 
 export default function CambiosPage() {
   const t = useTranslations('exchanges');
   const [page, setPage] = useState(0);
-
-  const { data: exchanges = [], isLoading } = useQuery<MovementExchange[]>({
-    queryKey: ['exchanges'],
-    queryFn: () =>
-      apiFetch<MovementExchange[]>('/api/exchanges').then((items) =>
-        items.map((x) => ({ ...x, type: 'exchange' as const }))
-      ),
-  });
+  const { exchanges, isLoading } = useGetAllExchanges();
+  const { sold, bought, averageRate } = useExchangeTotals(exchanges);
 
   const sorted = useMemo(
     () => [...exchanges].sort((a, b) => b.date.localeCompare(a.date)),
     [exchanges]
   );
-
-  const totals = useMemo(() => {
-    const sum = (currency: 'ARS' | 'USD') =>
-      exchanges
-        .reduce((acc, x) => {
-          if (x.fromCurrency === currency) acc = acc.plus(x.fromAmount);
-          if (x.toCurrency === currency) acc = acc.plus(x.toAmount);
-          return acc;
-        }, new Decimal(0))
-        .toFixed(2);
-    return { ARS: sum('ARS'), USD: sum('USD') };
-  }, [exchanges]);
-
-  const paginated = sorted.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+  const currentPage = Math.min(page, Math.max(Math.ceil(sorted.length / PAGE_SIZE) - 1, 0));
+  const paginated = sorted.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4 md:p-6">
-      <h1 className="text-xs font-semibold tracking-widest text-muted-foreground uppercase">
-        {t('title')}
-      </h1>
-
-      {!isLoading && exchanges.length > 0 && (
-        <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-xl border border-blue-100 bg-blue-50 p-4">
-            <span className="text-xs font-semibold tracking-wide text-blue-600">USD$</span>
-            <p className="mt-1 text-xl font-bold text-blue-900 tabular-nums">
-              {formatAmount(totals.USD)}
-            </p>
-          </div>
-          <div className="rounded-xl border border-green-100 bg-green-50 p-4">
-            <span className="text-xs font-semibold tracking-wide text-green-600">ARS$</span>
-            <p className="mt-1 text-xl font-bold text-green-900 tabular-nums">
-              {formatAmount(totals.ARS)}
-            </p>
-          </div>
-        </div>
-      )}
+    <PageContainer>
+      <PageHeader title={t('title')} action={<AddButton label={t('add')} type="exchange" />} />
 
       {isLoading ? (
-        <div className="flex flex-col gap-2">
-          {Array.from({ length: 5 }).map((_, i) => (
-            <Skeleton key={i} className="h-14 rounded-xl" />
-          ))}
-        </div>
+        <RowsSkeleton />
       ) : sorted.length === 0 ? (
-        <div className="rounded-xl border bg-background py-12 text-center">
-          <p className="text-sm text-muted-foreground">{t('empty')}</p>
-          <p className="mt-1 text-xs text-muted-foreground">{t('emptyCta')}</p>
-        </div>
+        <EmptyState title={t('empty')} description={t('emptyCta')} />
       ) : (
         <>
-          <div className="divide-y divide-border rounded-xl border bg-background px-4">
-            {paginated.map((exchange) => (
-              <MovementItem key={exchange.id} movement={exchange} />
-            ))}
+          <StatCards
+            className="grid-flow-row divide-x-0 divide-y md:grid-flow-col md:divide-x md:divide-y-0"
+            items={[
+              { label: t('usdSold'), value: formatAmount(sold) },
+              { label: t('usdBought'), value: formatAmount(bought) },
+              { label: t('averageRate'), value: averageRate ? formatRate(averageRate) : '—' },
+            ]}
+          />
+          <div className="hidden md:block">
+            <ExchangeTable exchanges={paginated} />
           </div>
-
+          <div className="md:hidden">
+            <MovementList movements={paginated} />
+          </div>
           <Pagination
-            page={page}
+            page={currentPage}
             pageSize={PAGE_SIZE}
             totalItems={sorted.length}
             onPageChange={setPage}
           />
+          <p className="text-[13px] text-muted-foreground">{t('noEditNote')}</p>
         </>
       )}
-    </div>
+    </PageContainer>
   );
 }

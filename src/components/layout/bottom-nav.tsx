@@ -1,62 +1,48 @@
 'use client';
 
+import { Fragment } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Home, List, Wallet, Settings, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
+import { useNavItems } from '@/lib/hooks/useNavItems';
 import { cn } from '@/lib/utils';
-import { LanguageToggle } from '@/components/language-toggle';
 import { useQuickAdd } from '../quick-add/quick-add-provider';
 
 export function BottomNav() {
-  const { setOpen } = useQuickAdd();
-  const pathname = usePathname();
+  const { openQuickAdd } = useQuickAdd();
   const t = useTranslations('nav');
-  const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
-
-  const NAV_ITEMS = [
-    { href: '/', label: t('home'), icon: Home },
-    { href: '/transactions', label: t('expenses'), icon: List },
-    null,
-    { href: '/income', label: t('incomes'), icon: Wallet },
-    { href: '/settings', label: t('config'), icon: Settings },
-  ];
+  const items = useNavItems();
 
   return (
-    <nav className="border-t border-border bg-background px-4 pt-2 pb-4">
-      <div className="flex items-center gap-1 rounded-2xl bg-muted/60 p-1">
-        {NAV_ITEMS.map((item) => {
-          if (!item) {
-            return (
-              <button
-                key="fab"
-                onClick={() => setOpen(true)}
-                className="mx-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-foreground text-background"
-                aria-label={t('addMovement')}
-              >
-                <Plus className="h-5 w-5" />
-              </button>
-            );
-          }
-          const { href, label, icon: Icon } = item;
-          return (
-            <Link
-              key={href}
-              href={href}
-              className={cn(
-                'flex flex-1 flex-col items-center gap-1 rounded-xl py-2 text-[10px] text-muted-foreground transition-colors',
-                isActive(href) && 'border border-border bg-background text-foreground'
-              )}
+    <nav className="grid grid-cols-[1fr_1fr_64px_1fr_1fr] items-center border-t bg-background px-3.5 pt-2 pb-[max(env(safe-area-inset-bottom),12px)]">
+      {items.map(({ href, shortLabel, active }, i) => (
+        <Fragment key={href}>
+          {i === 2 && (
+            <button
+              type="button"
+              onClick={() => openQuickAdd()}
+              aria-label={t('addMovement')}
+              className="flex size-13 items-center justify-center justify-self-center rounded-2xl bg-primary text-primary-foreground"
             >
-              <Icon className="h-[18px] w-[18px]" />
-              {label}
-            </Link>
-          );
-        })}
-      </div>
-      <div className="mt-1 flex justify-end">
-        <LanguageToggle />
-      </div>
+              <Plus className="size-6" />
+            </button>
+          )}
+          <Link
+            href={href}
+            aria-current={active ? 'page' : undefined}
+            className={cn(
+              'flex h-12 flex-col items-center justify-center gap-1 text-[11px] font-medium',
+              active ? 'text-foreground' : 'text-muted-foreground'
+            )}
+          >
+            <span
+              aria-hidden="true"
+              className={cn('h-[3px] w-4.5 rounded-sm', active && 'bg-primary')}
+            />
+            {shortLabel}
+          </Link>
+        </Fragment>
+      ))}
     </nav>
   );
 }

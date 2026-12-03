@@ -1,20 +1,19 @@
 'use client';
 
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { setLocale } from '@/actions/locale';
-import { Button } from '@/components/ui/button';
+import { MyToggle } from '@/components/toggle';
+
+const LANGUAGES = [
+  { value: 'es', label: 'Español' },
+  { value: 'en', label: 'English' },
+];
 
 export function LanguageToggle() {
   const locale = useLocale();
+  const t = useTranslations('settings');
 
   return (
-    <Button
-      variant="ghost"
-      size="sm"
-      className="text-xs font-medium text-muted-foreground hover:text-foreground"
-      onClick={() => setLocale(locale === 'es' ? 'en' : 'es')}
-    >
-      {locale === 'es' ? 'EN' : 'ES'}
-    </Button>
+    <MyToggle label={t('language')} items={LANGUAGES} currentValue={locale} onChange={setLocale} />
   );
 }

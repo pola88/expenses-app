@@ -6,27 +6,25 @@
     "edit": "Edit",
     "delete": "Delete",
     "confirm": "Confirm",
-    "ars": "ARS$",
-    "usd": "USD$",
     "optional": "(optional)",
     "all": "All",
     "actions": "Actions",
     "prev": "Previous",
     "next": "Next",
-    "range": "{from}–{to} of {total}"
+    "range": "{from}–{to} of {total}",
+    "amountPlaceholder": "0.00",
+    "currency": "Currency",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month"
   },
   "nav": {
     "home": "Home",
     "movements": "Movements",
-    "incomes": "Income",
     "exchanges": "Exchanges",
     "settings": "Settings",
-    "expenses": "Expenses",
     "config": "Config",
     "addMovement": "Add movement",
-    "actions": "Actions",
-    "principal": "Main",
-    "system": "System"
+    "appName": "Expenses"
   },
   "auth": {
     "login": {
@@ -60,7 +58,9 @@
       "submitting": "Creating account...",
       "submit": "Create account",
       "hasAccount": "Already have an account?",
-      "login": "Sign in"
+      "login": "Sign in",
+      "createHelp": "You can invite other people later from Settings.",
+      "joinHelp": "Ask someone in the household for the code."
     }
   },
   "dashboard": {
@@ -88,25 +88,17 @@
       "title": "Monthly evolution"
     },
     "movement": {
-      "recurring": "recurring",
+      "recurring": "Recurring",
       "editExpense": "Edit expense",
       "editIncome": "Edit income",
       "deleteConfirmTitle": "Delete movement?",
       "deleteConfirmDesc": "This action cannot be undone.",
       "deleted": "Movement deleted",
-      "updated": "Movement updated"
-    },
-    "recurringTemplate": {
-      "day": "Day {day}",
-      "active": "Active",
-      "stopped": "Stopped",
-      "editLabel": "Edit",
-      "stopLabel": "Stop",
-      "resumeLabel": "Resume",
-      "stopConfirmTitle": "Stop recurring?",
-      "stopConfirmDesc": "No more entries will be generated for \"{description}\". Already generated entries are kept.",
-      "stoppedToast": "Recurring stopped",
-      "resumedToast": "Recurring resumed"
+      "updated": "Movement updated",
+      "sellUsd": "Dollar sale",
+      "buyUsd": "Dollar purchase",
+      "exchange": "Exchange",
+      "income": "Income"
     },
     "pendingRecurring": {
       "title": "Monthly income",
@@ -115,60 +107,93 @@
     },
     "add": "Add movement",
     "table": {
-      "movement": "Movement",
       "date": "Date",
-      "amount": "Amount"
+      "amount": "Amount",
+      "description": "Description",
+      "category": "Category",
+      "who": "Who"
     }
   },
   "wallet": {
     "title": "Wallet"
   },
-  "expenses": {
-    "title": "Expenses",
-    "recurringConfigured": "Configured recurring",
-    "all": "All",
-    "variable": "Variable",
-    "recurring": "Recurring",
-    "empty": "No expenses recorded.",
-    "emptyCta": "Add the first one with the + button",
-    "editRecurring": "Edit recurring",
-    "recurringUpdated": "Recurring updated"
-  },
   "movements": {
     "title": "Movements",
     "all": "All",
-    "expense": "Expense",
+    "expense": "Expenses",
     "income": "Income",
-    "exchange": "Exchange",
-    "allCurrencies": "All"
-  },
-  "incomes": {
-    "title": "Income",
-    "recurringConfigured": "Configured recurring",
-    "all": "All",
-    "variable": "Variable",
-    "recurring": "Recurring",
-    "empty": "No income recorded.",
-    "emptyCta": "Add the first one with the + button",
-    "editRecurring": "Edit recurring",
-    "recurringUpdated": "Recurring updated"
+    "exchange": "Exchanges",
+    "allCurrencies": "All",
+    "typeFilter": "Filter by type",
+    "currencyFilter": "Filter by currency",
+    "count": "{count, plural, one {# movement} other {# movements}}",
+    "emptyTitle": "No movements match these filters",
+    "emptyDescription": "Try another month, currency or type.",
+    "totals": {
+      "expense": "Total spent",
+      "income": "Total received",
+      "exchange": "Net flow"
+    }
   },
   "exchanges": {
     "title": "Currency exchanges",
     "empty": "No exchanges recorded.",
-    "emptyCta": "Add the first one with the + button"
+    "emptyCta": "Add the first one with the + button",
+    "add": "Add exchange",
+    "usdSold": "USD sold",
+    "usdBought": "USD bought",
+    "averageRate": "Average sale rate",
+    "date": "Date",
+    "operation": "Operation",
+    "gave": "You gave",
+    "received": "You received",
+    "rate": "Rate",
+    "commission": "Fee",
+    "sale": "USD sale",
+    "purchase": "USD purchase",
+    "noEditNote": "Exchanges cannot be edited: to fix one, delete it and add it again."
+  },
+  "recurringTransaction": {
+    "expense": "Recurring expenses",
+    "income": "Recurring income",
+    "activeCount": "{count} active",
+    "pausedCount": "{count} paused",
+    "perMonth": "Per month",
+    "perMonthShort": "/month",
+    "more": "and {count} more",
+    "manage": "Manage",
+    "panelDescription": "Added automatically on the chosen day of each month.",
+    "filterLabel": "Filter by status",
+    "filterActive": "Active {count}",
+    "filterPaused": "Paused {count}",
+    "filterAll": "All {count}",
+    "search": "Search recurring",
+    "searchExpense": "Name or category",
+    "searchIncome": "Search by name",
+    "emptyTitle": "No recurring items match",
+    "emptyDescription": "Try another filter or search.",
+    "newExpense": "New recurring expense",
+    "newIncome": "New recurring income",
+    "day": "Day {day}",
+    "paused": "Paused",
+    "edit": "Edit",
+    "pause": "Pause",
+    "resume": "Resume",
+    "editItem": "Edit {name}",
+    "pauseItem": "Pause {name}",
+    "resumeItem": "Resume {name}",
+    "pausedToast": "Recurring paused",
+    "resumedToast": "Recurring resumed",
+    "editTitle": "Edit recurring",
+    "updatedToast": "Recurring updated"
   },
   "settings": {
     "title": "Settings",
     "accountLabel": "Account",
-    "accountDescription": "Your profile and sign out",
     "logout": "Sign out",
     "categoriesLabel": "Categories",
-    "categoriesDescription": "Create and edit expense categories for the household",
     "householdLabel": "Household",
-    "householdDescription": "Members and invitation code",
     "telegramLabel": "Telegram",
-    "telegramDescription": "Log expenses via chat",
     "telegram": {
       "title": "Telegram",
       "linkedTitle": "Account linked",
@@ -178,11 +203,17 @@
       "generating": "Generating...",
       "openInTelegram": "Open in Telegram",
       "expiresIn": "Expires in {minutes} minutes",
-      "checkStatus": "I linked it, refresh"
+      "checkStatus": "I linked it, refresh",
+      "step1Title": "Generate a code",
+      "step1Description": "It works once and expires after 10 minutes.",
+      "step2Title": "Open it in Telegram",
+      "step2Description": "The bot gets the code and links your account.",
+      "step3Title": "Send it your expenses",
+      "step3Description": "For example: /gasto 500 comida delivery"
     },
     "categories": {
       "title": "Categories",
-      "new": "New",
+      "new": "New category",
       "newTitle": "New category",
       "editTitle": "Edit category",
       "name": "Name",
@@ -197,20 +228,26 @@
       "created": "Category created",
       "updated": "Category updated",
       "deleted": "Category deleted",
-      "deleteError": "Error deleting",
       "deleteConfirm": "Delete?",
       "empty": "No categories yet.",
-      "emptyCta": "Create first category"
+      "emptyCta": "Create first category",
+      "description": "Shared with every member of the household.",
+      "edit": "Edit",
+      "delete": "Delete",
+      "usage": "{count, plural, one {# expense} other {# expenses}} this month"
     },
     "household": {
-      "title": "Household",
-      "nameLabel": "Name",
-      "inviteId": "Invitation ID — share it for others to join",
       "members": "Members ({count})",
-      "copyId": "Copy ID",
       "copied": "Copied",
-      "noName": "(no name)"
-    }
+      "noName": "(no name)",
+      "description": "All household movements are shared between its members.",
+      "inviteTitle": "Invite someone",
+      "inviteDescription": "Share this code. The other person enters it when creating their account, under “Join existing”.",
+      "copy": "Copy",
+      "you": "You",
+      "loadError": "Could not load the household."
+    },
+    "language": "Language"
   },
   "quickAdd": {
     "title": "Add movement",
@@ -222,55 +259,45 @@
     "exchangeSaved": "Exchange saved",
     "expense": {
       "amount": "Amount",
-      "amountPlaceholder": "0.00",
       "category": "Category",
-      "selectCategory": "Pick a category",
-      "searchCategory": "Search category...",
-      "noCategoryFound": "No category found",
       "description": "Description",
       "descriptionPlaceholder": "e.g. Groceries, Restaurant...",
-      "date": "Date",
-      "type": "Type",
-      "variable": "Variable",
-      "recurring": "Recurring",
-      "recurringDay": "Day of month",
-      "recurringDayPlaceholder": "Pick a day",
-      "recurringDayOption": "Day {day}",
       "saveButton": "Save expense",
-      "saveChanges": "Save changes"
+      "saveChanges": "Save changes",
+      "noCategories": "No categories yet. Create one in Settings.",
+      "categoryRequired": "Choose a category"
     },
     "income": {
       "amount": "Amount",
-      "amountPlaceholder": "0.00",
       "description": "Description",
       "descriptionPlaceholder": "e.g. Salary, freelance...",
-      "type": "Type",
-      "variable": "Variable",
-      "recurring": "Recurring",
-      "recurringDay": "Day of month",
-      "recurringDayPlaceholder": "Pick a day",
-      "recurringDayOption": "Day {day}",
-      "date": "Date",
       "saveButton": "Save income",
-      "saveChanges": "Save changes"
+      "saveChanges": "Save changes",
+      "descriptionRequired": "Enter a description"
     },
     "exchange": {
-      "from": "From",
-      "invert": "⇄ invert",
-      "exchangeRate": "Exchange rate",
-      "exchangeRateLabel": "1 USD = ? ARS",
+      "from": "You give",
+      "invert": "⇅ Swap: {from} → {to}",
+      "exchangeRate": "Rate",
+      "exchangeRateLabel": "ARS per 1 USD",
       "exchangeRatePlaceholder": "e.g. 1200",
       "commission": "Commission",
       "commissionPercent": "%",
       "commissionFixed": "$",
-      "receives": "You receive —",
       "subtotal": "Subtotal",
-      "commissionPercentLabel": "{percentage}% commission",
-      "commissionFixedLabel": "Fixed commission",
-      "commissionAmount": "− {amount}",
       "receivesTotal": "You receive",
       "date": "Date",
       "saveButton": "Save exchange"
+    },
+    "recurrence": {
+      "type": "Type",
+      "variable": "Variable",
+      "recurring": "Recurring",
+      "day": "Repeats on day",
+      "dayOption": "Day {day}",
+      "date": "Date",
+      "today": "Today, {date}",
+      "change": "Change"
     }
   }
 }

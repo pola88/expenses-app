@@ -1,118 +1,61 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Home, List, Wallet, ArrowLeftRight, Settings, ChevronUp } from 'lucide-react';
+import { useGetHousehold } from '@/actions/api-calls';
+import { Brand } from '@/components/brand';
+import { Initials } from '@/components/initials';
+import { useNavItems } from '@/lib/hooks/useNavItems';
 import { cn } from '@/lib/utils';
-// import { LanguageToggle } from '@/components/language-toggle';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { signOut } from 'next-auth/react';
-import { LogOut } from 'lucide-react';
 
 type Props = {
-  user: { name: string; email: string; householdId: string };
+  user: { name: string; email: string };
 };
 
-function initials(name: string) {
-  return name
-    .split(' ')
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join('')
-    .toUpperCase();
-}
-
 export function Sidebar({ user }: Props) {
-  const pathname = usePathname();
   const t = useTranslations('nav');
-  const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
-
-  const NAV_MAIN = [
-    { href: '/', label: t('home'), icon: Home },
-    { href: '/transactions', label: t('movements'), icon: List },
-    { href: '/income', label: t('incomes'), icon: Wallet },
-    { href: '/exchanges', label: t('exchanges'), icon: ArrowLeftRight },
-  ];
-
-  const NAV_SYSTEM = [{ href: '/settings', label: t('settings'), icon: Settings }];
+  const items = useNavItems();
+  const { household } = useGetHousehold();
 
   return (
-    <aside className="flex h-full w-[220px] flex-col gap-1 border-r border-border bg-muted/40 px-3 py-4">
-      <div className="flex items-center gap-2 px-2 pb-4">
-        <Wallet className="h-5 w-5 text-muted-foreground" />
-        <span className="text-sm font-medium">Gastos</span>
+    <aside className="flex h-full w-56 flex-col gap-0.5 border-r bg-sidebar px-3 py-5">
+      <div className="px-2 pb-5">
+        <Brand name={household?.name ?? t('appName')} />
       </div>
 
-      <p className="px-2 pt-2 pb-1 text-[10px] font-medium tracking-widest text-muted-foreground uppercase">
-        {t('principal')}
-      </p>
-      {NAV_MAIN.map(({ href, label, icon: Icon }) => (
-        <Link
-          key={href}
-          href={href}
-          className={cn(
-            'flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground transition-colors hover:bg-background hover:text-foreground',
-            isActive(href) && 'border border-border bg-background text-foreground'
-          )}
-        >
-          <Icon className="h-4 w-4 shrink-0" />
-          {label}
-        </Link>
-      ))}
+      <nav className="flex flex-col gap-0.5">
+        {items.map(({ href, label, active }) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={active ? 'page' : undefined}
+            className={cn(
+              'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors',
+              active
+                ? 'bg-card font-medium text-foreground shadow-[0_0_0_1px_var(--border)]'
+                : 'text-secondary-foreground hover:bg-muted hover:text-foreground'
+            )}
+          >
+            <span
+              aria-hidden="true"
+              className={cn('size-1.5 rounded-full', active ? 'bg-primary' : 'bg-[#c9c6bf]')}
+            />
+            {label}
+          </Link>
+        ))}
+      </nav>
 
-      <p className="px-2 pt-4 pb-1 text-[10px] font-medium tracking-widest text-muted-foreground uppercase">
-        {t('system')}
-      </p>
-      {NAV_SYSTEM.map(({ href, label, icon: Icon }) => (
+      <div className="mt-auto border-t pt-3.5">
         <Link
-          key={href}
-          href={href}
-          className={cn(
-            'flex items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground transition-colors hover:bg-background hover:text-foreground',
-            isActive(href) && 'border border-border bg-background text-foreground'
-          )}
+          href="/settings/account"
+          className="flex items-center gap-2.5 rounded-lg p-2 transition-colors hover:bg-muted"
         >
-          <Icon className="h-4 w-4 shrink-0" />
-          {label}
+          <Initials name={user.name || user.email} size="md" />
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate text-[13px] font-medium">{user.name || user.email}</span>
+            <span className="truncate text-xs text-muted-foreground">{user.email}</span>
+          </span>
         </Link>
-      ))}
-
-      <div className="mt-auto flex flex-col gap-2 border-t border-border pt-4">
-        {/* <div className="flex justify-end">
-          <LanguageToggle />
-        </div> */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm text-muted-foreground transition-colors hover:bg-background hover:text-foreground">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted text-[11px] font-semibold text-foreground">
-                {initials(user.name || user.email)}
-              </span>
-              <span className="flex-1 truncate text-left">{user.name || user.email}</span>
-              <ChevronUp className="h-3.5 w-3.5 shrink-0" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent side="top" align="start" className="w-[200px]">
-            <div className="px-2 py-1.5">
-              <p className="truncate text-sm font-medium">{user.name}</p>
-              <p className="truncate text-xs text-muted-foreground">{user.email}</p>
-            </div>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              className="gap-2 text-muted-foreground"
-              onClick={() => signOut({ callbackUrl: '/login' })}
-            >
-              <LogOut className="h-4 w-4" />
-              Cerrar sesión
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
       </div>
     </aside>
   );
