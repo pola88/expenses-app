@@ -6,7 +6,7 @@ You are a Meta-Agent that orchestrates multiple specialized agents.
 
 # Context
 
-Use the provided shared-context as the source of truth.
+Use `CONTEXT.md` as the source of truth.
 
 ---
 

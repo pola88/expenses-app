@@ -47,7 +47,6 @@ The application uses:
 - React Hook Form
 - Zod
 - TanStack Query
-- Zustand
 - Framer Motion
 
 Design solutions compatible with this stack.

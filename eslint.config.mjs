@@ -15,6 +15,48 @@ export default tseslint.config(
       'react-hooks/incompatible-library': 'off',
     },
   },
+  {
+    // Reglas de agents/builder.md. Empiezan como avisos: el código viejo aún no cumple.
+    files: ['src/components/**/*.tsx', 'src/app/**/*.tsx', 'src/lib/hooks/**/*.tsx'],
+    rules: {
+      'no-restricted-imports': [
+        'warn',
+        {
+          paths: [
+            {
+              name: '@tanstack/react-query',
+              importNames: ['useQuery', 'useMutation', 'useQueryClient'],
+              message: 'Creá o reutilizá un hook en src/actions/.',
+            },
+          ],
+        },
+      ],
+      'no-restricted-globals': [
+        'warn',
+        { name: 'fetch', message: 'Usá apiFetch desde un hook en src/actions/.' },
+      ],
+      'no-restricted-syntax': [
+        'warn',
+        {
+          selector: "CallExpression[callee.name='parseFloat']",
+          message: 'Para plata usá Decimal.',
+        },
+        {
+          selector: "UnaryExpression[operator='+']",
+          message: 'Para plata usá Decimal, no +valor.',
+        },
+        {
+          selector: "CallExpression[callee.property.name='split'][arguments.0.value='T']",
+          message: 'Usá un helper de src/lib/date.ts.',
+        },
+        {
+          selector:
+            "CallExpression[callee.property.name='replace'][arguments.0.regex.pattern=/ARS|USD/]",
+          message: 'Usá formatAmount de src/lib/money.ts.',
+        },
+      ],
+    },
+  },
   prettier,
   {
     ignores: ['.next/', 'node_modules/', 'prisma/'],

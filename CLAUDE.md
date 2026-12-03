@@ -15,6 +15,11 @@ El Meta Agent orquesta los demás agentes según el tipo de request:
 - implementación → Builder
 - revisión de código → Reviewer
 - bugs → Debugger
+- auth, permisos y API → Security
 
 Siempre leé el agente relevante antes de responder.
-El contexto compartido del proyecto está en `CONTEXT.md`.
+Todo cambio de código sigue `/agents/builder.md` y se revisa con `/agents/reviewer.md`.
+
+Contexto del proyecto (única fuente):
+
+@CONTEXT.md

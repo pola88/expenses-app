@@ -23,7 +23,6 @@ App de finanzas personales compartida para manejar gastos, ingresos y cambios de
 - Prisma + PostgreSQL
 - NextAuth v5 (Credentials, JWT strategy, PrismaAdapter)
 - TanStack Query (client fetching + cache invalidation)
-- Zustand (estado global UI si se necesita)
 - React Hook Form + Zod (formularios y validación)
 - shadcn/ui + TailwindCSS
 - Framer Motion (animaciones)
@@ -41,99 +40,9 @@ App de finanzas personales compartida para manejar gastos, ingresos y cambios de
 
 ---
 
-## Modelo de datos (Prisma)
+## Modelo de datos
 
-```prisma
-model Household {
-  id        String   @id @default(cuid())
-  name      String
-  createdAt DateTime @default(now())
-
-  members    User[]
-  categories Category[]
-  incomes    Income[]
-  expenses   Expense[]
-  exchanges  CurrencyExchange[]
-}
-
-model User {
-  id            String    @id @default(cuid())
-  name          String?
-  email         String?   @unique
-  emailVerified DateTime?
-  image         String?
-  passwordHash  String?
-  createdAt     DateTime  @default(now())
-
-  householdId String?
-  household   Household? @relation(fields: [householdId], references: [id])
-
-  accounts  Account[]
-  sessions  Session[]
-  incomes   Income[]
-  expenses  Expense[]
-  exchanges CurrencyExchange[]
-}
-
-enum Currency { ARS USD }
-
-model Category {
-  id          String    @id @default(cuid())
-  name        String
-  icon        String
-  color       String
-  householdId String
-  household   Household @relation(fields: [householdId], references: [id])
-  expenses    Expense[]
-}
-
-model Income {
-  id           String   @id @default(cuid())
-  amount       Decimal  @db.Decimal(18, 2)
-  currency     Currency
-  description  String
-  date         DateTime
-  isRecurring  Boolean  @default(false)
-  recurringDay Int?
-  createdAt    DateTime @default(now())
-  householdId  String
-  userId       String
-  household    Household @relation(fields: [householdId], references: [id])
-  user         User      @relation(fields: [userId], references: [id])
-}
-
-model Expense {
-  id          String   @id @default(cuid())
-  amount      Decimal  @db.Decimal(18, 2)
-  currency    Currency
-  description String
-  date        DateTime
-  createdAt   DateTime @default(now())
-  householdId String
-  userId      String
-  categoryId  String
-  household   Household @relation(fields: [householdId], references: [id])
-  user        User      @relation(fields: [userId], references: [id])
-  category    Category  @relation(fields: [categoryId], references: [id])
-}
-
-model CurrencyExchange {
-  id           String   @id @default(cuid())
-  fromCurrency Currency
-  toCurrency   Currency
-  fromAmount   Decimal  @db.Decimal(18, 2)
-  toAmount     Decimal  @db.Decimal(18, 2)
-  exchangeRate Decimal  @db.Decimal(10, 4)
-  date         DateTime
-  createdAt    DateTime @default(now())
-  householdId  String
-  userId       String
-  household    Household        @relation(fields: [householdId], references: [id])
-  user         User             @relation(fields: [userId], references: [id])
-}
-
-// NextAuth tables: Account, Session, VerificationToken (estándar PrismaAdapter)
-```
+La fuente de verdad es `prisma/schema.prisma`. Leelo antes de tocar datos.
 
 ---
 
@@ -141,72 +50,33 @@ model CurrencyExchange {
 
 ```
 src/
+├── actions/        ← hooks de TanStack Query (api-calls.tsx) y server action de idioma
 ├── app/
-│   ├── (auth)/layout.tsx      ← shell centrado para auth
-│   ├── (auth)/login/page.tsx  ✅
-│   ├── (auth)/register/page.tsx ✅
-│   ├── (app)/layout.tsx       ← shell con sidebar/bottom nav
-│   ├── (app)/page.tsx         ✅  ← dashboard
-│   ├── (app)/movimientos/     ✅  ← lista filtrable con filtros tipo+moneda
-│   ├── (app)/ingresos/        ✅  ← lista con totales + filtro recurrente
-│   ├── (app)/cambios/         ✅  ← historial de cambios
-│   ├── (app)/configuracion/
-│   │   ├── categorias/        ← CRUD categorías (PENDIENTE)
-│   │   └── household/         ← miembros (PENDIENTE)
-│   └── api/
-│       ├── auth/[...nextauth]/route.ts  ✅
-│       ├── auth/register/route.ts       ✅
-│       ├── expenses/route.ts            ✅
-│       ├── expenses/[id]/route.ts       ✅
-│       ├── incomes/route.ts             ✅
-│       ├── incomes/[id]/route.ts        ✅
-│       ├── exchanges/route.ts           ✅
-│       ├── exchanges/[id]/route.ts      ✅
-│       ├── categories/route.ts          ✅
-│       ├── categories/[id]/route.ts     ✅
-│       └── wallet/route.ts             ✅
-│
-├── services/
-│   ├── wallet.service.ts    ✅  (getWalletBalance + getWalletSummary)
-│   ├── income.service.ts    ✅
-│   ├── expense.service.ts   ✅
-│   └── exchange.service.ts  ✅
-│
-├── repositories/
-│   ├── income.repository.ts    ✅
-│   ├── expense.repository.ts   ✅
-│   ├── exchange.repository.ts  ✅
-│   └── category.repository.ts  ✅
-│
-├── dtos/
-│   ├── auth.dto.ts      ✅
-│   ├── expense.dto.ts   ✅
-│   ├── income.dto.ts    ✅
-│   └── exchange.dto.ts  ✅
-│
+│   ├── (auth)/     ← login, register
+│   ├── (app)/      ← dashboard, transactions, income, exchanges, settings
+│   └── api/        ← API routes
+├── components/
+│   ├── ui/         ← shadcn/ui y piezas base
+│   ├── layout/     ← sidebar, bottom-nav, app-shell
+│   ├── dashboard/  ← balance, gráficos, templates recurrentes
+│   ├── movement/   ← filas y listas de movimientos
+│   ├── quick-add/  ← formularios de gasto, ingreso y cambio
+│   ├── summary/    ← resumen por moneda
+│   └── transactions/ ← partes de /transactions
+├── dtos/           ← schemas Zod
+├── i18n/           ← config de next-intl (textos en /messages)
 ├── lib/
-│   ├── prisma.ts    ✅
-│   ├── auth.ts      ✅
-│   ├── session.ts   ✅
-│   ├── api.ts       ✅  (apiHandler wrapper)
-│   └── money.ts     ✅  (formatMoney, formatRate)
-│
-├── types/
-│   └── next-auth.d.ts   ✅
-│
-└── components/
-    ├── layout/
-    │   ├── app-shell.tsx    ✅
-    │   ├── sidebar.tsx      ✅  (desktop)
-    │   └── bottom-nav.tsx   ✅  (mobile, opción C — pill bar + FAB central)
-    ├── wallet/
-    │   └── wallet-badge.tsx ✅  (sidebar widget con balance USD/ARS)
-    ├── quick-add/
-    │   ├── quick-add-sheet.tsx  ✅  (bottom sheet con tabs)
-    │   ├── expense-form.tsx     ✅
-    │   ├── income-form.tsx      ✅
-    │   └── exchange-form.tsx    ✅
-    └── providers.tsx  ✅  (QueryClient + Toaster)
+│   ├── hooks/      ← hooks de UI y lógica
+│   ├── telegram/   ← bot y comandos
+│   ├── api.ts      ← apiHandler
+│   ├── fetch.ts    ← apiFetch
+│   ├── money.ts    ← formato de plata
+│   ├── date.ts     ← fechas
+│   ├── month.ts    ← meses
+│   └── query-keys.ts ← claves de cache
+├── repositories/   ← queries Prisma
+├── services/       ← lógica de negocio
+└── types/          ← tipos compartidos
 ```
 
 ---
@@ -215,34 +85,35 @@ src/
 
 1. **Schema Prisma completo** — todas las tablas incluyendo NextAuth
 2. **NextAuth v5** — Credentials provider, JWT strategy, PrismaAdapter
-3. **Middleware** — protección de rutas, redirect a /login
+3. **Proxy** (`src/proxy.ts`) — rate limit en auth, protección de rutas, redirect a /login
 4. **Repositories** — expenses, incomes, exchanges, categories (solo Prisma queries)
 5. **Services** — expenses, incomes, exchanges, wallet (lógica + ownership validation)
 6. **DTOs** — validación Zod para todos los inputs
 7. **API Routes** — CRUD completo para expenses, incomes, exchanges, categories + GET wallet + GET stats/categories + GET stats/monthly
 8. **App Shell** — layout responsive con sidebar desktop / bottom nav mobile
-9. **Sidebar** — desktop con nav + wallet badge siempre visible
+9. **Sidebar** — desktop con navegación
 10. **Bottom Nav** — mobile pill bar con FAB central (opción C)
 11. **QuickAddSheet** — bottom sheet con tabs Gasto / Ingreso / Cambio
 12. **ExpenseForm** — formulario con monto, moneda, categoría, descripción
-13. **WalletBadge** — widget del sidebar con balance en tiempo real
+13. **BalanceCard** — balance por moneda en el dashboard
 14. **Providers** — TanStack Query + Sonner
-15. **Dashboard page** — WalletCard + MonthSummary + ExpensesByCategory (pie) + MonthlyEvolution (bar 6 meses) + MovementList
+15. **Dashboard page** — BalanceCard + ExpensesByCategory + MonthlyEvolution (6 meses) + MovementList
 16. **Auth pages** — `/login` y `/register` con RHF + Zod + NextAuth signIn; registro crea o se une a household
 17. **IncomeForm** — monto, moneda, descripción, tipo variable/recurrente con selector de día
 18. **ExchangeForm** — fromCurrency/Amount, toCurrency/Amount, exchangeRate con cálculo automático visual + botón invertir
-19. **Página /movimientos** — lista unificada con filtros por tipo (gasto/ingreso/cambio) y moneda (ARS/USD)
-20. **Página /ingresos** — lista con totales ARS/USD + filtros + gestión de templates recurrentes (editar/pausar/reanudar)
-21. **Página /cambios** — historial de cambios con rate y dirección
-22. **Configuración/categorías** — CRUD completo (ícono, color, nombre) con confirmación de borrado
-23. **Configuración/household** — ver miembros con avatar, copiar ID de invitación
+19. **Página /transactions** — lista unificada con filtros por tipo (gasto/ingreso/cambio) y moneda (ARS/USD)
+20. **Página /income** — lista con totales ARS/USD + filtros + gestión de templates recurrentes (editar/pausar/reanudar)
+21. **Página /exchanges** — historial de cambios con rate y dirección
+22. **/settings/categories** — CRUD completo (ícono, color, nombre) con confirmación de borrado
+23. **/settings/household** — ver miembros con avatar, copiar ID de invitación
 24. **i18n** — next-intl integrado con language toggle
 25. **Ingresos recurrentes** — modelo de templates + auto-sync mensual vía `syncRecurringIncomes` (llamado desde wallet query)
 26. **Totales en /transactions** — cards ARS/USD visibles al filtrar por Gasto, Ingreso o Cambio
 27. **Totales en /exchanges** — cards ARS/USD con volumen total cambiado de cada moneda
 28. **Paginado** — componente `Pagination` reutilizable (chevrons, touch-friendly); aplicado en /exchanges y /transactions
 29. **Gastos recurrentes** — mismo patrón template/instancia que ingresos: `isRecurring`, `recurringDay`, `recurringActive`, `recurringSourceId` en `Expense`. Auto-sync en `getWalletBalance`. Templates visibles y editables en /transactions cuando filtro es "Gasto"
-30. **Movimiento del mes** — `WalletSummary.month.exchanges` (efecto neto de los cambios sobre cada moneda) + `month.net` (`ingresos − gastos + cambios` por moneda). Muestra cuánto varió el saldo de cada moneda ese mes contando exchanges. Statement por moneda (Ingresos/Gastos/Cambios/Resultado) en `month-summary.tsx` y líneas "Cambios"/"Resultado" en el `/resumen` de Telegram. Sin comisión de exchange (usa `fromAmount`/`toAmount` directo, igual que `getWalletBalance`)
+30. **Movimiento del mes** — `WalletSummary.month.exchanges` (efecto neto de los cambios sobre cada moneda) + `month.net` (`ingresos − gastos + cambios` por moneda). Muestra cuánto varió el saldo de cada moneda ese mes contando exchanges. Statement por moneda (Ingresos/Gastos/Cambios/Resultado) en `components/summary/currency-statement.tsx` y líneas "Cambios"/"Resultado" en el `/resumen` de Telegram. Sin comisión de exchange (usa `fromAmount`/`toAmount` directo, igual que `getWalletBalance`)
+31. **Bot de Telegram** — vinculación en /settings/telegram y comandos en `lib/telegram/commands`
 
 ---
 
@@ -262,10 +133,10 @@ Los ingresos recurrentes usan un modelo de **template + instancias**:
 
 ## Lo que falta implementar ⏳
 
-### Prioridad baja (V2)
+- API pública para n8n
+- Presupuestos, notificaciones y reportes (ideas a futuro)
 
-1. Bot de Telegram
-2. API pública para n8n
+---
 
 ## Variables de entorno necesarias
 
@@ -286,3 +157,10 @@ AUTH_URL="http://localhost:3000"
 - **DELETE de categoría** — bloquear si tiene gastos asociados (FK error de Prisma)
 - **`apiHandler` wrapper** — todas las API routes lo usan, nunca manejar auth/errors inline
 - **Ownership check en services** — `getById(id, householdId)` antes de cualquier update/delete
+
+## Forma de trabajo
+
+- MVP primero: la versión útil más simple
+- Evitar complejidad innecesaria
+- Cálculos de negocio en el backend
+- No duplicar lógica de negocio
