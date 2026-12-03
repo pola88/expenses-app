@@ -6,27 +6,25 @@
     "edit": "Editar",
     "delete": "Eliminar",
     "confirm": "Confirmar",
-    "ars": "ARS$",
-    "usd": "USD$",
     "optional": "(opcional)",
     "all": "Todos",
     "actions": "Acciones",
     "prev": "Anterior",
     "next": "Siguiente",
-    "range": "{from}–{to} de {total}"
+    "range": "{from}–{to} de {total}",
+    "amountPlaceholder": "0,00",
+    "currency": "Moneda",
+    "prevMonth": "Mes anterior",
+    "nextMonth": "Mes siguiente"
   },
   "nav": {
     "home": "Inicio",
     "movements": "Movimientos",
-    "incomes": "Ingresos",
     "exchanges": "Cambios",
     "settings": "Configuración",
-    "expenses": "Gastos",
     "config": "Config",
     "addMovement": "Agregar movimiento",
-    "actions": "Acciones",
-    "principal": "Principal",
-    "system": "Sistema"
+    "appName": "Gastos"
   },
   "auth": {
     "login": {
@@ -60,7 +58,9 @@
       "submitting": "Creando cuenta...",
       "submit": "Crear cuenta",
       "hasAccount": "¿Ya tenés cuenta?",
-      "login": "Iniciá sesión"
+      "login": "Iniciá sesión",
+      "createHelp": "Después vas a poder invitar a otras personas desde Configuración.",
+      "joinHelp": "Pedile el código a alguien del household."
     }
   },
   "dashboard": {
@@ -88,25 +88,17 @@
       "title": "Evolución mensual"
     },
     "movement": {
-      "recurring": "recurrente",
+      "recurring": "Recurrente",
       "editExpense": "Editar gasto",
       "editIncome": "Editar ingreso",
       "deleteConfirmTitle": "¿Eliminar movimiento?",
       "deleteConfirmDesc": "Esta acción no se puede deshacer.",
       "deleted": "Movimiento eliminado",
-      "updated": "Movimiento actualizado"
-    },
-    "recurringTemplate": {
-      "day": "Día {day}",
-      "active": "Activo",
-      "stopped": "Detenido",
-      "editLabel": "Editar",
-      "stopLabel": "Detener",
-      "resumeLabel": "Reanudar",
-      "stopConfirmTitle": "¿Detener recurrencia?",
-      "stopConfirmDesc": "No se generarán más entradas para \"{description}\". Las instancias ya generadas se mantienen.",
-      "stoppedToast": "Recurrencia detenida",
-      "resumedToast": "Recurrencia reanudada"
+      "updated": "Movimiento actualizado",
+      "sellUsd": "Venta de dólares",
+      "buyUsd": "Compra de dólares",
+      "exchange": "Cambio",
+      "income": "Ingreso"
     },
     "pendingRecurring": {
       "title": "Ingresos del mes",
@@ -115,60 +107,59 @@
     },
     "add": "Agregar movimiento",
     "table": {
-      "movement": "Movimiento",
       "date": "Fecha",
-      "amount": "Monto"
+      "amount": "Monto",
+      "description": "Descripción",
+      "category": "Categoría",
+      "who": "Quién"
     }
   },
   "wallet": {
     "title": "Wallet"
   },
-  "expenses": {
-    "title": "Gastos",
-    "recurringConfigured": "Recurrentes configurados",
-    "all": "Todos",
-    "variable": "Variable",
-    "recurring": "Recurrente",
-    "empty": "No hay gastos registrados.",
-    "emptyCta": "Agregá el primero con el botón +",
-    "editRecurring": "Editar recurrente",
-    "recurringUpdated": "Recurrente actualizado"
-  },
   "movements": {
     "title": "Movimientos",
     "all": "Todos",
-    "expense": "Gasto",
-    "income": "Ingreso",
-    "exchange": "Cambio",
-    "allCurrencies": "Todas"
-  },
-  "incomes": {
-    "title": "Ingresos",
-    "recurringConfigured": "Recurrentes configurados",
-    "all": "Todos",
-    "variable": "Variable",
-    "recurring": "Recurrente",
-    "empty": "No hay ingresos registrados.",
-    "emptyCta": "Agregá el primero con el botón +",
-    "editRecurring": "Editar recurrente",
-    "recurringUpdated": "Recurrente actualizado"
+    "expense": "Gastos",
+    "income": "Ingresos",
+    "exchange": "Cambios",
+    "allCurrencies": "Todas",
+    "typeFilter": "Filtrar por tipo",
+    "currencyFilter": "Filtrar por moneda",
+    "count": "{count, plural, one {# movimiento} other {# movimientos}}",
+    "emptyTitle": "No hay movimientos con estos filtros",
+    "emptyDescription": "Probá con otro mes, moneda o tipo.",
+    "totals": {
+      "expense": "Total gastado",
+      "income": "Total ingresado",
+      "exchange": "Flujo neto"
+    }
   },
   "exchanges": {
     "title": "Cambios de moneda",
     "empty": "No hay cambios registrados.",
-    "emptyCta": "Agregá el primero con el botón +"
+    "emptyCta": "Agregá el primero con el botón +",
+    "add": "Registrar cambio",
+    "usdSold": "USD vendidos",
+    "usdBought": "USD comprados",
+    "averageRate": "Cotización promedio de venta",
+    "date": "Fecha",
+    "operation": "Operación",
+    "gave": "Entregaste",
+    "received": "Recibiste",
+    "rate": "Cotización",
+    "commission": "Comisión",
+    "sale": "Venta USD",
+    "purchase": "Compra USD",
+    "noEditNote": "Los cambios no se editan: para corregir uno, eliminalo y cargalo de nuevo."
   },
   "settings": {
     "title": "Configuración",
     "accountLabel": "Cuenta",
-    "accountDescription": "Tu perfil y cierre de sesión",
     "logout": "Cerrar sesión",
     "categoriesLabel": "Categorías",
-    "categoriesDescription": "Creá y editá las categorías de gastos del household",
     "householdLabel": "Household",
-    "householdDescription": "Miembros y código de invitación",
     "telegramLabel": "Telegram",
-    "telegramDescription": "Cargá gastos por chat",
     "telegram": {
       "title": "Telegram",
       "linkedTitle": "Cuenta vinculada",
@@ -178,11 +169,17 @@
       "generating": "Generando...",
       "openInTelegram": "Abrir en Telegram",
       "expiresIn": "Vence en {minutes} minutos",
-      "checkStatus": "Ya vinculé, actualizar"
+      "checkStatus": "Ya vinculé, actualizar",
+      "step1Title": "Generá un código",
+      "step1Description": "Es de un solo uso y vence a los 10 minutos.",
+      "step2Title": "Abrilo en Telegram",
+      "step2Description": "El bot recibe el código y vincula tu cuenta.",
+      "step3Title": "Escribile tus gastos",
+      "step3Description": "Por ejemplo: /gasto 500 comida delivery"
     },
     "categories": {
       "title": "Categorías",
-      "new": "Nueva",
+      "new": "Nueva categoría",
       "newTitle": "Nueva categoría",
       "editTitle": "Editar categoría",
       "name": "Nombre",
@@ -197,20 +194,26 @@
       "created": "Categoría creada",
       "updated": "Categoría actualizada",
       "deleted": "Categoría eliminada",
-      "deleteError": "Error al eliminar",
       "deleteConfirm": "¿Borrar?",
       "empty": "Todavía no hay categorías.",
-      "emptyCta": "Crear primera categoría"
+      "emptyCta": "Crear primera categoría",
+      "description": "Se comparten con todos los miembros del household.",
+      "edit": "Editar",
+      "delete": "Eliminar",
+      "usage": "{count, plural, one {# gasto} other {# gastos}} este mes"
     },
     "household": {
-      "title": "Household",
-      "nameLabel": "Nombre",
-      "inviteId": "ID de invitación — compartilo para que otros se unan",
       "members": "Miembros ({count})",
-      "copyId": "Copiar ID",
       "copied": "Copiado",
-      "noName": "(sin nombre)"
-    }
+      "noName": "(sin nombre)",
+      "description": "Todos los movimientos del household se comparten entre sus miembros.",
+      "inviteTitle": "Invitar a alguien",
+      "inviteDescription": "Compartí este código. La otra persona lo ingresa al crear su cuenta, en “Unirme a uno”.",
+      "copy": "Copiar",
+      "you": "Vos",
+      "loadError": "No se pudo cargar el household."
+    },
+    "language": "Idioma"
   },
   "quickAdd": {
     "title": "Agregar movimiento",
@@ -222,55 +225,79 @@
     "exchangeSaved": "Cambio guardado",
     "expense": {
       "amount": "Monto",
-      "amountPlaceholder": "0,00",
       "category": "Categoría",
-      "selectCategory": "Elegí una categoría",
-      "searchCategory": "Buscar categoría...",
-      "noCategoryFound": "No se encontró ninguna categoría",
       "description": "Descripción",
       "descriptionPlaceholder": "ej: Disco, Coto...",
-      "date": "Fecha",
-      "type": "Tipo",
-      "variable": "Variable",
-      "recurring": "Recurrente",
-      "recurringDay": "Día del mes",
-      "recurringDayPlaceholder": "Elegí el día",
-      "recurringDayOption": "Día {day}",
       "saveButton": "Guardar gasto",
-      "saveChanges": "Guardar cambios"
+      "saveChanges": "Guardar cambios",
+      "noCategories": "Todavía no hay categorías. Creá una en Configuración.",
+      "categoryRequired": "Elegí una categoría"
     },
     "income": {
       "amount": "Monto",
-      "amountPlaceholder": "0,00",
       "description": "Descripción",
       "descriptionPlaceholder": "ej: Sueldo, freelance...",
-      "type": "Tipo",
-      "variable": "Variable",
-      "recurring": "Recurrente",
-      "recurringDay": "Día del mes",
-      "recurringDayPlaceholder": "Elegí el día",
-      "recurringDayOption": "Día {day}",
-      "date": "Fecha",
       "saveButton": "Guardar ingreso",
-      "saveChanges": "Guardar cambios"
+      "saveChanges": "Guardar cambios",
+      "descriptionRequired": "Escribí una descripción"
     },
     "exchange": {
-      "from": "De",
-      "invert": "⇄ invertir",
-      "exchangeRate": "Tipo de cambio",
-      "exchangeRateLabel": "1 USD = ? ARS",
+      "from": "Entregás",
+      "invert": "⇅ Invertir: {from} → {to}",
+      "exchangeRate": "Cotización",
+      "exchangeRateLabel": "ARS por 1 USD",
       "exchangeRatePlaceholder": "ej: 1200",
       "commission": "Comisión",
       "commissionPercent": "%",
       "commissionFixed": "$",
-      "receives": "Recibís —",
       "subtotal": "Subtotal",
-      "commissionPercentLabel": "Comisión {percentage}%",
-      "commissionFixedLabel": "Comisión fija",
-      "commissionAmount": "− {amount}",
       "receivesTotal": "Recibís",
       "date": "Fecha",
       "saveButton": "Guardar cambio"
+    },
+    "recurrence": {
+      "type": "Tipo",
+      "variable": "Variable",
+      "recurring": "Recurrente",
+      "day": "Se repite el día",
+      "dayOption": "Día {day}",
+      "date": "Fecha",
+      "today": "Hoy, {date}",
+      "change": "Cambiar"
     }
+  },
+  "recurringTransaction": {
+    "expense": "Gastos recurrentes",
+    "income": "Ingresos recurrentes",
+    "activeCount": "{count, plural, one {# activo} other {# activos}}",
+    "pausedCount": "{count, plural, one {# pausado} other {# pausados}}",
+    "perMonth": "Por mes",
+    "perMonthShort": "/mes",
+    "more": "y {count} más",
+    "manage": "Gestionar",
+    "panelDescription": "Se registran solos el día indicado de cada mes.",
+    "filterLabel": "Filtrar por estado",
+    "filterActive": "Activos {count}",
+    "filterPaused": "Pausados {count}",
+    "filterAll": "Todos {count}",
+    "search": "Buscar recurrente",
+    "searchExpense": "Nombre o categoría",
+    "searchIncome": "Buscar por nombre",
+    "emptyTitle": "No hay recurrentes que coincidan",
+    "emptyDescription": "Probá con otro filtro o búsqueda.",
+    "newExpense": "Nuevo gasto recurrente",
+    "newIncome": "Nuevo ingreso recurrente",
+    "day": "Día {day}",
+    "paused": "Pausado",
+    "edit": "Editar",
+    "pause": "Pausar",
+    "resume": "Reanudar",
+    "editItem": "Editar {name}",
+    "pauseItem": "Pausar {name}",
+    "resumeItem": "Reanudar {name}",
+    "pausedToast": "Recurrente pausado",
+    "resumedToast": "Recurrente reanudado",
+    "editTitle": "Editar recurrente",
+    "updatedToast": "Recurrente actualizado"
   }
 }

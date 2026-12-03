@@ -10,6 +10,7 @@ import { parseMonthParam, monthBounds } from '@/lib/month';
 import { Suspense } from 'react';
 import { CurrencySwitch } from '@/components/dashboard/currency-switch';
 import { CurrencyProvider } from '@/components/currency-provider';
+import { PageContainer } from '@/components/page-header';
 import { AddButton } from '@/components/dashboard/add-button';
 
 type Props = { searchParams: Promise<{ month?: string }> };
@@ -30,7 +31,7 @@ export default async function DashboardPage({ searchParams }: Props) {
   ]);
 
   return (
-    <div className="flex w-full flex-col gap-6 p-4 md:p-6">
+    <PageContainer>
       <section className="flex items-center justify-between">
         <Suspense>
           <MonthNavigator />
@@ -59,8 +60,8 @@ export default async function DashboardPage({ searchParams }: Props) {
       </section>
 
       <section>
-        <MovementList movements={movements} />
+        <MovementList title={t('lastMovements')} movements={movements} />
       </section>
-    </div>
+    </PageContainer>
   );
 }

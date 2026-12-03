@@ -1,3 +1,10 @@
+export type MovementType = 'expense' | 'income' | 'exchange';
+export type RecurringType = 'expense' | 'income';
+
+export type Currency = 'ARS' | 'USD';
+
+export type Category = { id: string; name: string; icon: string; color: string };
+
 export type MovementExpense = {
   type: 'expense';
   id: string;
@@ -24,6 +31,7 @@ export type MovementIncome = {
 };
 
 export type ExpenseTemplate = {
+  type: 'expense';
   id: string;
   amount: string;
   currency: 'ARS' | 'USD';
@@ -37,6 +45,7 @@ export type ExpenseTemplate = {
 };
 
 export type IncomeTemplate = {
+  type: 'income';
   id: string;
   amount: string;
   currency: 'ARS' | 'USD';
@@ -46,6 +55,8 @@ export type IncomeTemplate = {
   date: string;
   user: { id: string; name: string | null };
 };
+
+export type RecurringTemplate = ExpenseTemplate | IncomeTemplate;
 
 export type MovementExchange = {
   type: 'exchange';

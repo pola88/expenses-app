@@ -5,12 +5,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { loginSchema, LoginInput } from '@/dtos/auth.dto';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Field } from '@/components/ui/field';
+import { AuthCard, AuthError } from '@/components/auth/auth-card';
 
 export default function LoginPage() {
   const t = useTranslations('auth.login');
@@ -35,13 +35,13 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="rounded-2xl border bg-background p-6 shadow-sm">
-      <h1 className="mb-1 text-xl font-semibold">{t('title')}</h1>
-      <p className="mb-6 text-sm text-muted-foreground">{t('subtitle')}</p>
-
+    <AuthCard
+      title={t('title')}
+      subtitle={t('subtitle')}
+      footer={{ text: t('noAccount'), link: t('register'), href: '/register' }}
+    >
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="email">{t('email')}</Label>
+        <Field label={t('email')} htmlFor="email" error={errors.email?.message}>
           <Input
             id="email"
             type="email"
@@ -49,11 +49,8 @@ export default function LoginPage() {
             autoComplete="email"
             {...register('email')}
           />
-          {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="password">{t('password')}</Label>
+        </Field>
+        <Field label={t('password')} htmlFor="password" error={errors.password?.message}>
           <Input
             id="password"
             type="password"
@@ -61,29 +58,12 @@ export default function LoginPage() {
             autoComplete="current-password"
             {...register('password')}
           />
-          {errors.password && <p className="text-xs text-destructive">{errors.password.message}</p>}
-        </div>
-
-        {authError && (
-          <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
-            {authError}
-          </p>
-        )}
-
-        <Button type="submit" disabled={isSubmitting} className="mt-1 w-full">
+        </Field>
+        <AuthError message={authError} />
+        <Button type="submit" size="xl" disabled={isSubmitting}>
           {isSubmitting ? t('submitting') : t('submit')}
         </Button>
       </form>
-
-      <p className="mt-6 text-center text-sm text-muted-foreground">
-        {t('noAccount')}{' '}
-        <Link
-          href="/register"
-          className="font-medium text-foreground underline-offset-4 hover:underline"
-        >
-          {t('register')}
-        </Link>
-      </p>
-    </div>
+    </AuthCard>
   );
 }

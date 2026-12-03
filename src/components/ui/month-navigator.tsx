@@ -1,11 +1,15 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { parseMonthParam, monthToParam } from '@/lib/month';
 
-export function MonthNavigator() {
+/** `compact`: versión chica para usar al lado del título en desktop. */
+export function MonthNavigator({ compact = false }: { compact?: boolean }) {
+  const t = useTranslations('common');
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -24,15 +28,42 @@ export function MonthNavigator() {
     router.push(`${pathname}?${params.toString()}`);
   };
 
+  const buttonClass = cn(
+    'size-11 rounded-xl',
+    compact ? 'md:size-7 md:rounded-[7px]' : 'md:size-8'
+  );
+
   return (
-    <div className="flex items-center justify-between lg:w-80">
-      <Button variant="outline" size="icon" onClick={() => navigate(-1)} className="bg-white!">
+    <div
+      className={cn(
+        'flex w-full items-center justify-between',
+        compact ? 'md:w-auto md:gap-1' : 'md:w-80'
+      )}
+    >
+      <Button
+        variant="outline"
+        size="icon"
+        aria-label={t('prevMonth')}
+        onClick={() => navigate(-1)}
+        className={buttonClass}
+      >
         <ChevronLeft className="h-4 w-4" />
       </Button>
-      <span className="text-xl font-semibold tracking-widest text-muted-foreground capitalize uppercase">
+      <span
+        className={cn(
+          'inline-block text-center text-lg font-semibold first-letter:uppercase',
+          compact ? 'md:min-w-[130px] md:text-sm md:font-medium' : 'md:text-[22px]'
+        )}
+      >
         {label}
       </span>
-      <Button variant="outline" size="icon" onClick={() => navigate(1)} className="bg-white!">
+      <Button
+        variant="outline"
+        size="icon"
+        aria-label={t('nextMonth')}
+        onClick={() => navigate(1)}
+        className={buttonClass}
+      >
         <ChevronRight className="h-4 w-4" />
       </Button>
     </div>

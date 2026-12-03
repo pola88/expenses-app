@@ -1,17 +1,20 @@
 'use client';
 
-import { useQuickAdd } from '../quick-add/quick-add-provider';
-import { Plus } from 'lucide-react';
-import { Button } from '../ui/button';
 import { useTranslations } from 'next-intl';
+import { Plus } from 'lucide-react';
+import { useQuickAdd } from '../quick-add/quick-add-provider';
+import { Button } from '../ui/button';
+import type { MovementType } from '@/types/movement';
 
-export const AddButton = () => {
-  const { setOpen } = useQuickAdd();
+type AddButtonProps = { label?: string; type?: MovementType };
+
+export const AddButton = ({ label, type }: AddButtonProps) => {
+  const { openQuickAdd } = useQuickAdd();
   const t = useTranslations('dashboard');
 
   return (
-    <Button onClick={() => setOpen(true)} className="mb-2 hidden justify-start gap-2 md:flex">
-      <Plus className="h-4 w-4" /> {t('add')}
+    <Button size="md" onClick={() => openQuickAdd({ type })} className="hidden md:flex">
+      <Plus /> {label ?? t('add')}
     </Button>
   );
 };

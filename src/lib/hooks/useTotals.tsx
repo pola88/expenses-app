@@ -23,10 +23,11 @@ export const useTotals = ({ type, movements }: UseTotalsAttrs) => {
       return { ARS: sum('ARS'), USD: sum('USD') };
     }
     const items = movements.filter((m): m is MovementExchange => m.type === 'exchange');
+    // Flujo neto: lo que entró menos lo que salió de cada moneda
     const sum = (cur: 'ARS' | 'USD') =>
       items
         .reduce((acc, x) => {
-          if (x.fromCurrency === cur) acc = acc.plus(x.fromAmount);
+          if (x.fromCurrency === cur) acc = acc.minus(x.fromAmount);
           if (x.toCurrency === cur) acc = acc.plus(x.toAmount);
           return acc;
         }, new Decimal(0))
