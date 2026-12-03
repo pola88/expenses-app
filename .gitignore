@@ -2,12 +2,14 @@
 .env
 .env.local
 .env.*.local
+.env.screenshots
 
 # Build
 node_modules/
 .next/
 
 # Claude Code session memory
-.claude/
+.claude/*
+!.claude/skills/
 
 *.tsbuildinfo
