@@ -10,7 +10,12 @@ export function SettingsNav() {
   const pathname = usePathname();
 
   const items = [
+    // En mobile no entra en el menú inferior
+    { href: '/invoices', label: t('invoicesLabel'), mobileOnly: true },
     { href: '/settings/categories', label: t('categoriesLabel') },
+    { href: '/settings/clients', label: t('clientsLabel') },
+    { href: '/settings/invoice-items', label: t('invoiceItemsLabel') },
+    { href: '/settings/issuer', label: t('issuerLabel') },
     { href: '/settings/household', label: t('householdLabel') },
     { href: '/settings/telegram', label: t('telegramLabel') },
     { href: '/settings/account', label: t('accountLabel') },
@@ -21,7 +26,7 @@ export function SettingsNav() {
       aria-label={t('title')}
       className="-mx-1 flex gap-0.5 overflow-x-auto p-1 md:mx-0 md:flex-col md:p-0"
     >
-      {items.map(({ href, label }) => {
+      {items.map(({ href, label, mobileOnly }) => {
         const active = pathname === href;
         return (
           <Link
@@ -32,7 +37,8 @@ export function SettingsNav() {
               'flex h-11 shrink-0 items-center rounded-lg px-3 text-sm md:h-[38px]',
               active
                 ? 'bg-card font-semibold shadow-[0_0_0_1px_var(--border)]'
-                : 'text-secondary-foreground hover:bg-muted'
+                : 'text-secondary-foreground hover:bg-muted',
+              mobileOnly && 'md:hidden'
             )}
           >
             {label}

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { ZodError } from 'zod';
 import { auth } from '@/lib/auth';
-import { NotFoundError } from '@/lib/errors';
+import { ConflictError, NotFoundError } from '@/lib/errors';
 
 export function ok<T>(data: T, status = 200) {
   return NextResponse.json(data, { status });
@@ -40,6 +40,7 @@ export function apiHandler(
     } catch (e) {
       if (e instanceof ZodError) return validationError(e);
       if (e instanceof NotFoundError) return err(e.message, 404);
+      if (e instanceof ConflictError) return err(e.message, 409);
 
       console.error('[API Error]', e);
       return err('Error interno del servidor', 500);

@@ -10,8 +10,10 @@ export const useNavItems = () => {
     { href: '/', label: t('home'), shortLabel: t('home') },
     { href: '/transactions', label: t('movements'), shortLabel: t('movements') },
     { href: '/exchanges', label: t('exchanges'), shortLabel: t('exchanges') },
+    { href: '/invoices', label: t('invoices'), shortLabel: t('invoices'), desktopOnly: true },
     { href: '/settings', label: t('settings'), shortLabel: t('config') },
   ].map((item) => ({
+    desktopOnly: false,
     ...item,
     active: item.href === '/' ? pathname === '/' : pathname.startsWith(item.href),
   }));

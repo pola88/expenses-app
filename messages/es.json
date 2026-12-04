@@ -24,7 +24,8 @@
     "settings": "Configuración",
     "config": "Config",
     "addMovement": "Agregar movimiento",
-    "appName": "Gastos"
+    "appName": "Gastos",
+    "invoices": "Facturas"
   },
   "auth": {
     "login": {
@@ -213,7 +214,61 @@
       "you": "Vos",
       "loadError": "No se pudo cargar el household."
     },
-    "language": "Idioma"
+    "language": "Idioma",
+    "invoicesLabel": "Facturas",
+    "clientsLabel": "Clientes",
+    "invoiceItemsLabel": "Ítems",
+    "issuerLabel": "Mis datos",
+    "catalog": {
+      "saved": "Guardado",
+      "archived": "Archivado",
+      "edit": "Editar",
+      "archive": "Archivar",
+      "restore": "Recuperar"
+    },
+    "clients": {
+      "title": "Clientes",
+      "description": "A quién le facturás. Se comparten con el household.",
+      "new": "Nuevo cliente",
+      "editTitle": "Editar cliente",
+      "empty": "Todavía no hay clientes.",
+      "emptyCta": "Creá el primero para poder facturar."
+    },
+    "invoiceItems": {
+      "title": "Ítems",
+      "description": "Lo que facturás seguido, con su precio.",
+      "new": "Nuevo ítem",
+      "editTitle": "Editar ítem",
+      "empty": "Todavía no hay ítems.",
+      "emptyCta": "Guardá uno para no escribirlo cada vez.",
+      "rate": "Precio",
+      "itemDescription": "Descripción",
+      "invalidRate": "Escribí un precio mayor a 0",
+      "required": "Escribí una descripción"
+    },
+    "issuer": {
+      "title": "Mis datos para facturar",
+      "description": "Aparecen como “From” en tus facturas.",
+      "saved": "Datos guardados"
+    },
+    "party": {
+      "name": "Nombre",
+      "address": "Dirección",
+      "city": "Ciudad",
+      "state": "Provincia o estado",
+      "postalCode": "Código postal",
+      "country": "País",
+      "taxId": "ID fiscal",
+      "email": "Email",
+      "invalid": "Revisá este dato",
+      "invalidEmail": "Escribí un email válido",
+      "customLabel": "Nombre del campo",
+      "customLabelPlaceholder": "ej: RUT",
+      "customValue": "Valor",
+      "removeCustom": "Quitar campo",
+      "addCustom": "Agregar campo",
+      "invalidCustom": "Completá el nombre y el valor de cada campo."
+    }
   },
   "quickAdd": {
     "title": "Agregar movimiento",
@@ -299,5 +354,139 @@
     "resumedToast": "Recurrente reanudado",
     "editTitle": "Editar recurrente",
     "updatedToast": "Recurrente actualizado"
+  },
+  "invoices": {
+    "title": "Facturas",
+    "new": "Nueva factura",
+    "monthly": "Mensuales",
+    "view": "Qué ver",
+    "filter": "Filtrar por estado",
+    "filters": {
+      "all": "Todas",
+      "draft": "Borrador",
+      "pending": "Por cobrar",
+      "paid": "Pagadas",
+      "cancelled": "Anuladas"
+    },
+    "states": {
+      "draft": "Borrador",
+      "issued": "Emitida",
+      "partial": "Pago parcial",
+      "overdue": "Vencida",
+      "paid": "Pagada",
+      "cancelled": "Anulada"
+    },
+    "empty": "No hay facturas.",
+    "emptyCta": "Creá una con “Nueva factura”.",
+    "emptyMonthly": "No hay facturas mensuales.",
+    "emptyMonthlyCta": "Creá una factura y activá “Repetir cada mes”.",
+    "noNumber": "Sin número",
+    "everyMonth": "Día {day} de cada mes",
+    "active": "Activa",
+    "paused": "Pausada",
+    "notFound": "No se pudo abrir la factura.",
+    "notFoundCta": "Puede que se haya borrado.",
+    "monthlyTitle": "Factura mensual",
+    "draftTitle": "Borrador",
+    "saved": "Factura guardada",
+    "viewPdf": "Ver PDF",
+    "missingIssuer": "Para emitir faltan los datos de {name}. Cada usuario carga los suyos.",
+    "goToIssuer": "Ir a Mis datos",
+    "form": {
+      "client": "Cliente",
+      "chooseClient": "Elegí un cliente",
+      "clientRequired": "Elegí un cliente",
+      "createClient": "Crear un cliente",
+      "date": "Fecha",
+      "dueDate": "Vencimiento",
+      "invalidDate": "Elegí una fecha",
+      "invalidDueDate": "No puede ser anterior a la fecha",
+      "repeat": "Repetir cada mes",
+      "repeatHelp": "Cada mes se crea un borrador para revisar.",
+      "day": "Día del mes",
+      "description": "Descripción",
+      "quantity": "Cantidad",
+      "rate": "Precio",
+      "removeLine": "Quitar renglón",
+      "invalidLines": "Completá los renglones con números mayores a 0.",
+      "addLine": "Agregar renglón",
+      "total": "Total",
+      "create": "Crear borrador",
+      "saveFirst": "Guardá los cambios antes de seguir.",
+      "number": "Número",
+      "numberHelp": "Si lo dejás vacío, al emitir se usa el siguiente: {number}.",
+      "numberHelpEmpty": "Si lo dejás vacío, se asigna solo al emitir.",
+      "invalidNumber": "Usá solo letras, números, puntos, guiones o barras (máximo 30).",
+      "descriptionPlaceholder": "Escribí o elegí un ítem",
+      "createAndIssue": "Crear y emitir",
+      "issuerRequired": "Para emitir, completá Mis datos",
+      "issueFailed": "Se guardó como borrador, pero no se pudo emitir: {error}"
+    },
+    "detail": {
+      "total": "Total",
+      "paid": "Cobrado",
+      "balance": "Falta cobrar",
+      "dates": "Fecha {date} · Vence {due}"
+    },
+    "actions": {
+      "issue": {
+        "label": "Emitir",
+        "done": "Factura emitida",
+        "title": "¿Emitir la factura?",
+        "description": "Queda con su número y ya no se puede editar."
+      },
+      "cancel": {
+        "label": "Anular",
+        "done": "Factura anulada",
+        "title": "¿Anular la factura?",
+        "description": "Conserva su número y no se puede deshacer."
+      },
+      "delete": {
+        "label": "Eliminar",
+        "done": "Eliminada",
+        "title": "¿Eliminar?",
+        "description": "Esta acción no se puede deshacer."
+      },
+      "duplicate": {
+        "label": "Duplicar",
+        "done": "Factura duplicada"
+      },
+      "pause": {
+        "label": "Pausar",
+        "done": "Factura mensual pausada"
+      },
+      "resume": {
+        "label": "Reanudar",
+        "done": "Factura mensual reanudada"
+      }
+    },
+    "payments": {
+      "title": "Pagos",
+      "add": "Registrar pago",
+      "added": "Pago guardado",
+      "deleted": "Pago eliminado",
+      "empty": "Todavía no hay pagos.",
+      "withIncome": "Unido a un ingreso",
+      "withoutIncome": "Sin ingreso",
+      "amount": "Monto",
+      "invalidAmount": "Escribí un monto mayor a 0",
+      "date": "Fecha",
+      "invalidDate": "Elegí una fecha",
+      "incomeMode": "¿Qué hacemos con tu saldo?",
+      "incomeModeRequired": "Elegí una opción",
+      "choose": "Elegí una opción",
+      "modes": {
+        "create": "Crear un ingreso",
+        "link": "Usar un ingreso que ya cargué",
+        "none": "No tocar el saldo"
+      },
+      "income": "Ingreso",
+      "incomeRequired": "Elegí un ingreso",
+      "noIncomes": "No hay ingresos disponibles",
+      "save": "Guardar pago",
+      "deleteTitle": "¿Eliminar el pago?",
+      "deleteDescription": "La factura vuelve a deber ese monto.",
+      "deleteIncome": "Borrar también el ingreso"
+    }
   }
 }

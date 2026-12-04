@@ -24,7 +24,8 @@
     "settings": "Settings",
     "config": "Config",
     "addMovement": "Add movement",
-    "appName": "Expenses"
+    "appName": "Expenses",
+    "invoices": "Invoices"
   },
   "auth": {
     "login": {
@@ -247,7 +248,61 @@
       "you": "You",
       "loadError": "Could not load the household."
     },
-    "language": "Language"
+    "language": "Language",
+    "invoicesLabel": "Invoices",
+    "clientsLabel": "Clients",
+    "invoiceItemsLabel": "Items",
+    "issuerLabel": "My details",
+    "catalog": {
+      "saved": "Saved",
+      "archived": "Archived",
+      "edit": "Edit",
+      "archive": "Archive",
+      "restore": "Restore"
+    },
+    "clients": {
+      "title": "Clients",
+      "description": "Who you invoice. Shared with the household.",
+      "new": "New client",
+      "editTitle": "Edit client",
+      "empty": "No clients yet.",
+      "emptyCta": "Create the first one to start invoicing."
+    },
+    "invoiceItems": {
+      "title": "Items",
+      "description": "What you invoice often, with its price.",
+      "new": "New item",
+      "editTitle": "Edit item",
+      "empty": "No items yet.",
+      "emptyCta": "Save one so you don’t type it every time.",
+      "rate": "Price",
+      "itemDescription": "Description",
+      "invalidRate": "Enter a price above 0",
+      "required": "Enter a description"
+    },
+    "issuer": {
+      "title": "My invoice details",
+      "description": "Shown as “From” on your invoices.",
+      "saved": "Details saved"
+    },
+    "party": {
+      "name": "Name",
+      "address": "Address",
+      "city": "City",
+      "state": "State or province",
+      "postalCode": "Postal code",
+      "country": "Country",
+      "taxId": "Tax ID",
+      "email": "Email",
+      "invalid": "Check this field",
+      "invalidEmail": "Enter a valid email",
+      "customLabel": "Field name",
+      "customLabelPlaceholder": "e.g. VAT",
+      "customValue": "Value",
+      "removeCustom": "Remove field",
+      "addCustom": "Add field",
+      "invalidCustom": "Fill in the name and value of every field."
+    }
   },
   "quickAdd": {
     "title": "Add movement",
@@ -298,6 +353,140 @@
       "date": "Date",
       "today": "Today, {date}",
       "change": "Change"
+    }
+  },
+  "invoices": {
+    "title": "Invoices",
+    "new": "New invoice",
+    "monthly": "Monthly",
+    "view": "View",
+    "filter": "Filter by status",
+    "filters": {
+      "all": "All",
+      "draft": "Draft",
+      "pending": "Unpaid",
+      "paid": "Paid",
+      "cancelled": "Cancelled"
+    },
+    "states": {
+      "draft": "Draft",
+      "issued": "Issued",
+      "partial": "Partly paid",
+      "overdue": "Overdue",
+      "paid": "Paid",
+      "cancelled": "Cancelled"
+    },
+    "empty": "No invoices.",
+    "emptyCta": "Create one with “New invoice”.",
+    "emptyMonthly": "No monthly invoices.",
+    "emptyMonthlyCta": "Create an invoice and turn on “Repeat every month”.",
+    "noNumber": "No number",
+    "everyMonth": "Day {day} of every month",
+    "active": "Active",
+    "paused": "Paused",
+    "notFound": "Could not open the invoice.",
+    "notFoundCta": "It may have been deleted.",
+    "monthlyTitle": "Monthly invoice",
+    "draftTitle": "Draft",
+    "saved": "Invoice saved",
+    "viewPdf": "View PDF",
+    "missingIssuer": "To issue, {name}’s details are missing. Each user enters their own.",
+    "goToIssuer": "Go to My details",
+    "form": {
+      "client": "Client",
+      "chooseClient": "Choose a client",
+      "clientRequired": "Choose a client",
+      "createClient": "Create a client",
+      "date": "Date",
+      "dueDate": "Due date",
+      "invalidDate": "Choose a date",
+      "invalidDueDate": "Cannot be before the date",
+      "repeat": "Repeat every month",
+      "repeatHelp": "A draft to review is created every month.",
+      "day": "Day of the month",
+      "description": "Description",
+      "quantity": "Quantity",
+      "rate": "Price",
+      "removeLine": "Remove line",
+      "invalidLines": "Fill in every line with numbers above 0.",
+      "addLine": "Add line",
+      "total": "Total",
+      "create": "Create draft",
+      "saveFirst": "Save your changes first.",
+      "number": "Number",
+      "numberHelp": "Leave it empty to use the next one when issuing: {number}.",
+      "numberHelpEmpty": "Leave it empty to assign it when issuing.",
+      "invalidNumber": "Use only letters, numbers, dots, dashes, underscores or slashes (30 max).",
+      "descriptionPlaceholder": "Type or choose an item",
+      "createAndIssue": "Create and issue",
+      "issuerRequired": "To issue, fill in My details",
+      "issueFailed": "Saved as a draft, but could not be issued: {error}"
+    },
+    "detail": {
+      "total": "Total",
+      "paid": "Paid",
+      "balance": "Balance",
+      "dates": "Date {date} · Due {due}"
+    },
+    "actions": {
+      "issue": {
+        "label": "Issue",
+        "done": "Invoice issued",
+        "title": "Issue the invoice?",
+        "description": "It keeps its number and can no longer be edited."
+      },
+      "cancel": {
+        "label": "Cancel invoice",
+        "done": "Invoice cancelled",
+        "title": "Cancel the invoice?",
+        "description": "It keeps its number and cannot be undone."
+      },
+      "delete": {
+        "label": "Delete",
+        "done": "Deleted",
+        "title": "Delete?",
+        "description": "This cannot be undone."
+      },
+      "duplicate": {
+        "label": "Duplicate",
+        "done": "Invoice duplicated"
+      },
+      "pause": {
+        "label": "Pause",
+        "done": "Monthly invoice paused"
+      },
+      "resume": {
+        "label": "Resume",
+        "done": "Monthly invoice resumed"
+      }
+    },
+    "payments": {
+      "title": "Payments",
+      "add": "Add payment",
+      "added": "Payment saved",
+      "deleted": "Payment deleted",
+      "empty": "No payments yet.",
+      "withIncome": "Linked to an income",
+      "withoutIncome": "No income",
+      "amount": "Amount",
+      "invalidAmount": "Enter an amount above 0",
+      "date": "Date",
+      "invalidDate": "Choose a date",
+      "incomeMode": "What about your balance?",
+      "incomeModeRequired": "Choose an option",
+      "choose": "Choose an option",
+      "modes": {
+        "create": "Create an income",
+        "link": "Use an income I already added",
+        "none": "Leave the balance as is"
+      },
+      "income": "Income",
+      "incomeRequired": "Choose an income",
+      "noIncomes": "No incomes available",
+      "save": "Save payment",
+      "deleteTitle": "Delete the payment?",
+      "deleteDescription": "The invoice will owe that amount again.",
+      "deleteIncome": "Delete the income too"
     }
   }
 }
