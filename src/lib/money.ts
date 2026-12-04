@@ -18,7 +18,7 @@ export function formatRate(rate: string | number | Decimal): string {
   return esAR.format(new Decimal(rate.toString()).toNumber());
 }
 
-/** Monto corto para mobile: los ARS desde 1.000 van sin decimales. */
+/** Short amount for mobile: ARS from 1,000 up has no decimals. */
 export function formatShortAmount(amount: string | number | Decimal, currency: 'ARS' | 'USD') {
   const value = new Decimal(amount.toString());
   if (currency === 'ARS' && value.abs().gte(1000)) {
@@ -32,7 +32,7 @@ const enUS = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 2,
 });
 
-/** Monto en formato inglés, para el PDF de facturas: "6,620.00". */
+/** Amount in English format, for the invoice PDF: "6,620.00". */
 export function formatAmountEn(amount: string | Decimal): string {
   return enUS.format(new Decimal(amount.toString()).toNumber());
 }

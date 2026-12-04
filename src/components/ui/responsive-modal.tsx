@@ -10,12 +10,12 @@ type ResponsiveModalProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
-  /** En mobile el título queda solo para lectores de pantalla. */
+  /** On mobile the title is only for screen readers. */
   hideTitleOnMobile?: boolean;
   children: ReactNode;
 };
 
-/** Diálogo centrado en desktop, hoja inferior en mobile. */
+/** Centered dialog on desktop, bottom sheet on mobile. */
 export function ResponsiveModal({
   open,
   onOpenChange,

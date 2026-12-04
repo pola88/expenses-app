@@ -5,7 +5,7 @@ const startsWith = (key: readonly unknown[], prefix: readonly unknown[]) =>
   prefix.every((part, i) => key[i] === part);
 
 describe('walletKeys', () => {
-  // Regresión: el resumen mensual usaba ['wallet-month', ...] y no se invalidaba con ['wallet'].
+  // Regression: the monthly summary used ['wallet-month', ...] and wasn't invalidated by ['wallet'].
   it('todas las keys se invalidan con walletKeys.all', () => {
     expect(startsWith(walletKeys.balance('h1'), walletKeys.all)).toBe(true);
     expect(startsWith(walletKeys.month('h1', '2026-11'), walletKeys.all)).toBe(true);

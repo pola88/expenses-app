@@ -24,7 +24,7 @@ export type InvoiceItem = {
   archivedAt: string | null;
 };
 
-/** Estado que se muestra. Los últimos tres se calculan. */
+/** Displayed status. The last three are computed. */
 export type InvoiceState = 'draft' | 'issued' | 'cancelled' | 'paid' | 'partial' | 'overdue';
 
 export type InvoiceLine = {

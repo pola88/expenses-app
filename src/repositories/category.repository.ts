@@ -5,7 +5,7 @@ export const categoryRepository = {
     return prisma.category.findMany({ where: { householdId }, orderBy: { name: 'asc' } });
   },
 
-  /** Categorías con la cantidad de gastos (sin templates) del período. */
+  /** Categories with their expense count (excluding templates) for the period. */
   findWithUsage(householdId: string, { from, to }: { from: Date; to: Date }) {
     return prisma.category.findMany({
       where: { householdId },

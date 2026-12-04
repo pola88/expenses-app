@@ -21,7 +21,7 @@ type ConfirmDialogProps = {
   children?: ReactNode;
 };
 
-/** Confirmación para acciones que no se pueden deshacer. */
+/** Confirmation for actions that cannot be undone. */
 export function ConfirmDialog({
   open,
   onOpenChange,

@@ -51,7 +51,7 @@ const toValues = (invoice?: Invoice): InvoiceFormValues => ({
 type InvoiceFormProps = {
   invoice?: Invoice;
   onSaved: (invoice: Invoice) => void;
-  /** Botones extra. Reciben si hay cambios sin guardar. */
+  /** Extra buttons. They receive whether there are unsaved changes. */
   actions?: (dirty: boolean) => ReactNode;
 };
 
@@ -77,12 +77,12 @@ export function InvoiceForm({ invoice, onSaved, actions }: InvoiceFormProps) {
     onSaved(saved);
   });
   const createAndIssue = useCreateAndIssue(({ invoice: created, issueError }) => {
-    // Si falla la emisión, queda el borrador y se avisa
+    // If issuing fails, the draft is kept and the user is notified
     if (issueError) toast.error(t('issueFailed', { error: issueError }));
     else toast.success(tActions('issue.done'));
     onSaved(created);
   });
-  // Al crear, sigue bloqueado hasta cambiar de página: así no se duplica
+  // On create, stays disabled until navigation, so it isn't duplicated
   const busy =
     save.isPending ||
     createAndIssue.isPending ||
@@ -100,7 +100,7 @@ export function InvoiceForm({ invoice, onSaved, actions }: InvoiceFormProps) {
             htmlFor="clientId"
             error={errors.clientId && t('clientRequired')}
           >
-            {/* Se monta con los clientes cargados para mostrar el elegido */}
+            {/* Mounted once clients are loaded so the selected one is shown */}
             {!isLoading && (
               <NativeSelect {...register('clientId')} id="clientId">
                 <option value="">{t('chooseClient')}</option>

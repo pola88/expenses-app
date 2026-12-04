@@ -47,7 +47,7 @@ export default function TransactionsPage() {
     exchanges,
   });
 
-  // Al cambiar de mes o borrar, la página actual puede dejar de existir
+  // After changing month or deleting, the current page may no longer exist
   const lastPage = Math.max(Math.ceil(movements.length / PAGE_SIZE) - 1, 0);
   const currentPage = Math.min(page, lastPage);
   const paginated = movements.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);

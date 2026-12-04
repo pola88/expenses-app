@@ -27,7 +27,7 @@ export const invoiceRepository = {
     return prisma.$transaction(fn, { timeout: 15_000 });
   },
 
-  /** Bloquea la fila hasta el fin de la transacción. */
+  /** Locks the row until the end of the transaction. */
   lock(id: string, householdId: string, db: Db) {
     return db.$queryRaw`SELECT id FROM "Invoice" WHERE id = ${id} AND "householdId" = ${householdId} FOR UPDATE`;
   },
@@ -97,7 +97,7 @@ export const invoiceRepository = {
     });
   },
 
-  /** Marca el mes como generado. `count` es 0 si otro pedido ya lo hizo. */
+  /** Marks the month as generated. `count` is 0 if another request already did it. */
   claimPeriod(id: string, householdId: string, period: string, db: Db) {
     return db.invoice.updateMany({
       where: {
@@ -145,7 +145,7 @@ export const invoiceRepository = {
     return db.income.deleteMany({ where: { id, householdId } });
   },
 
-  /** Ingresos reales, de esa moneda, que no están en otro pago. */
+  /** Actual incomes in that currency that are not linked to another payment. */
   findLinkableIncomes(householdId: string, currency: Currency, db: Db = prisma, id?: string) {
     return db.income.findMany({
       where: { householdId, currency, isRecurring: false, invoicePayment: null, ...(id && { id }) },

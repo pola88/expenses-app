@@ -40,7 +40,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     jwt({ token, user }) {
       if (user) {
         token.id = user.id;
-        // @ts-expect-error — campo custom
+        // @ts-expect-error — custom field
         token.householdId = user.householdId;
       }
       return token;

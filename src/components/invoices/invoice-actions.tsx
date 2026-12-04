@@ -22,7 +22,7 @@ function availableActions({ isRecurring, recurringActive, state, payments }: Inv
 
 type InvoiceActionsProps = {
   invoice: Invoice;
-  /** Con cambios sin guardar no se puede emitir ni duplicar. */
+  /** With unsaved changes it can't be issued or duplicated. */
   disabled?: boolean;
 };
 

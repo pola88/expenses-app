@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { parseMonthParam, monthToParam } from '@/lib/month';
 
-/** `compact`: versión chica para usar al lado del título en desktop. */
+/** `compact`: small version to use next to the title on desktop. */
 export function MonthNavigator({ compact = false }: { compact?: boolean }) {
   const t = useTranslations('common');
   const router = useRouter();

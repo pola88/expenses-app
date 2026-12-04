@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 type FieldProps = {
   label: string;
   htmlFor?: string;
-  /** Texto gris al lado del label, ej. "(opcional)". */
+  /** Gray text next to the label, e.g. "(optional)". */
   note?: string;
   error?: string;
   className?: string;

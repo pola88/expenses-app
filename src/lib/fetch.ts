@@ -15,7 +15,7 @@ export async function apiFetch<T>(url: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
-/** `apiFetch` con cuerpo JSON. */
+/** `apiFetch` with a JSON body. */
 export function apiSend<T>(url: string, method: 'POST' | 'PATCH' | 'PUT', data: object = {}) {
   return apiFetch<T>(url, {
     method,

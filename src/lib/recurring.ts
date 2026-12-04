@@ -1,6 +1,6 @@
 import { daysInMonth } from '@/lib/date';
 
-/** Período de una instancia recurrente: "YYYY-MM" (month es 0-based, como Date). */
+/** Period of a recurring instance: "YYYY-MM" (month is 0-based, like Date). */
 export function recurringPeriod(year: number, month: number): string {
   return `${year}-${String(month + 1).padStart(2, '0')}`;
 }
@@ -14,10 +14,10 @@ export type PlannedInstance<T extends Template> = {
 };
 
 /**
- * Decide qué instancias hay que crear este mes: una por template activo que
- * todavía no tenga instancia. El día se ajusta al último día del mes (ej. 31 → 30).
- * Función pura: la idempotencia real ante requests concurrentes la garantiza el
- * unique (recurringSourceId, recurringPeriod) en la base.
+ * Decides which instances to create this month: one per active template that
+ * doesn't have an instance yet. The day is clamped to the month's last day (e.g. 31 → 30).
+ * Pure function: real idempotency under concurrent requests is guaranteed by the
+ * unique (recurringSourceId, recurringPeriod) constraint in the database.
  */
 export function planRecurringInstances<T extends Template>(
   templates: T[],

@@ -38,6 +38,7 @@ Respondé sí o no a cada punto que aplique. Si hay un "no", se corrige antes de
 ### Limpieza
 
 - [ ] ¿Está libre de código comentado e imports sin usar?
+- [ ] ¿Los comentarios nuevos están en inglés?
 - [ ] ¿Los textos están en `es.json` y `en.json`, y los borrados ya no se usan?
 - [ ] ¿Pasan typecheck, lint y tests, sin avisos nuevos?
 

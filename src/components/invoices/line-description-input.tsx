@@ -14,7 +14,7 @@ type LineDescriptionInputProps = {
   placeholder: string;
 };
 
-/** Texto libre que sugiere ítems guardados al enfocar o escribir. */
+/** Free text that suggests saved items on focus or while typing. */
 export function LineDescriptionInput({
   registration,
   value,
@@ -48,7 +48,7 @@ export function LineDescriptionInput({
         i < 0 && step < 0 ? matches.length - 1 : (i + step + matches.length) % matches.length
       );
     } else if (e.key === 'Enter' && visible && matches[active]) {
-      // Elige el ítem en vez de enviar el formulario
+      // Pick the item instead of submitting the form
       e.preventDefault();
       select(matches[active]);
     } else if (e.key === 'Escape') {
@@ -85,7 +85,7 @@ export function LineDescriptionInput({
         <ul
           id={listId}
           role="listbox"
-          // Evita que el input pierda el foco antes del click
+          // Keep the input from losing focus before the click
           onMouseDown={(e) => e.preventDefault()}
           className="absolute inset-x-0 top-full z-20 mt-1 max-h-60 overflow-y-auto rounded-xl border bg-popover p-1 shadow-md"
         >

@@ -2,7 +2,7 @@ import { cn } from '@/lib/utils';
 
 type TileProps = {
   icon: string;
-  /** Color pleno. El fondo usa el mismo color al 13% (hex + "22"). */
+  /** Solid color. The background uses the same color at 13% (hex + "22"). */
   color?: string;
   className?: string;
 };

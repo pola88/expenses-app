@@ -1,8 +1,8 @@
 import type { MovementType, RecurringType } from '@/types/movement';
 
 /**
- * Query keys de la wallet. Todas cuelgan de `wallet.all`, así un
- * `invalidateQueries({ queryKey: walletKeys.all })` refresca saldo y resumen mensual.
+ * Wallet query keys. All hang from `wallet.all`, so an
+ * `invalidateQueries({ queryKey: walletKeys.all })` refreshes balance and monthly summary.
  */
 export const walletKeys = {
   all: ['wallet'] as const,
@@ -11,20 +11,20 @@ export const walletKeys = {
     [...walletKeys.all, 'month', householdId, month ?? 'current'] as const,
 };
 
-/** Claves de movimientos. Invalidar `all(tipo)` refresca también sus templates. */
+/** Movement keys. Invalidating `all(type)` also refreshes their templates. */
 export const movementKeys = {
   all: (type: MovementType) => [`${type}s`] as const,
   month: (type: MovementType, from: string) => [...movementKeys.all(type), from] as const,
   templates: (type: RecurringType) => [...movementKeys.all(type), 'templates'] as const,
 };
 
-/** Invalidar `categoryKeys.all` refresca también el conteo de uso. */
+/** Invalidating `categoryKeys.all` also refreshes the usage count. */
 export const categoryKeys = {
   all: ['categories'] as const,
   usage: ['categories', 'usage'] as const,
 };
 
-/** Invalidar `invoiceKeys.all` refresca listas, detalle y mensuales. */
+/** Invalidating `invoiceKeys.all` refreshes lists, detail and monthly templates. */
 export const invoiceKeys = {
   all: ['invoices'] as const,
   list: ['invoices', 'list'] as const,

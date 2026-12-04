@@ -32,7 +32,7 @@ export const useInvoice = (id: string) => {
   return { invoice, isLoading };
 };
 
-/** Número que se asignaría con esa fecha. */
+/** Number that would be assigned for that date. */
 export const useNextNumber = (date: string, invoiceId: string | undefined, enabled: boolean) => {
   const { data } = useQuery({
     queryKey: invoiceKeys.nextNumber(date, invoiceId),
@@ -75,7 +75,7 @@ export const useSaveIssuer = (onSuccess: () => void) => {
   });
 };
 
-/** Lista con alta, edición y archivado. La usan clientes e ítems. */
+/** List with create, edit and archive. Used by clients and items. */
 const useCatalog = <T>(url: string, queryKey: readonly string[]) => {
   const qc = useQueryClient();
   const { data: items = [], isLoading } = useQuery({
@@ -104,7 +104,7 @@ const useCatalog = <T>(url: string, queryKey: readonly string[]) => {
 export const useClients = () => useCatalog<Client>('/api/clients', clientsKey);
 export const useInvoiceItems = () => useCatalog<InvoiceItem>('/api/invoice-items', invoiceItemsKey);
 
-/** Crea la factura, o la edita si recibe `id`. */
+/** Creates the invoice, or edits it when given `id`. */
 export const useSaveInvoice = (id: string | undefined, onSuccess: (invoice: Invoice) => void) => {
   const qc = useQueryClient();
   return useMutation({
@@ -122,7 +122,7 @@ export const useSaveInvoice = (id: string | undefined, onSuccess: (invoice: Invo
 
 type CreatedInvoice = { invoice: Invoice; issueError?: string };
 
-/** Crea y emite. Si la emisión falla, devuelve el borrador creado y el error. */
+/** Creates and issues. If issuing fails, returns the created draft and the error. */
 export const useCreateAndIssue = (onSuccess: (result: CreatedInvoice) => void) => {
   const qc = useQueryClient();
   return useMutation({
@@ -164,7 +164,7 @@ export const useInvoiceAction = (
   return useMutation({
     mutationFn: (action: InvoiceAction) => runAction(id, action),
     onSuccess: (invoice, action) => {
-      // Al borrar, pedir de nuevo el detalle daría 404
+      // After deleting, refetching the detail would 404
       if (action === 'delete') {
         qc.invalidateQueries({ queryKey: invoiceKeys.list });
         qc.invalidateQueries({ queryKey: invoiceKeys.nextNumbers });

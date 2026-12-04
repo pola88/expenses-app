@@ -23,7 +23,7 @@ type CatalogSectionProps<T extends Entry> = {
   form: (props: { item?: T; onSubmit: (data: object) => void; isPending: boolean }) => ReactNode;
 };
 
-/** Lista de /settings con alta, edición y archivado. */
+/** /settings list with create, edit and archive. */
 export function CatalogSection<T extends Entry>({
   namespace,
   items,
@@ -51,7 +51,7 @@ export function CatalogSection<T extends Entry>({
         },
       }
     );
-  // Los archivados van al final
+  // Archived items go last
   const sorted = [...items].sort((a, b) => Number(!!a.archivedAt) - Number(!!b.archivedAt));
 
   return (

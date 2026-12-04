@@ -64,7 +64,7 @@ export const expenseRepository = {
     });
   },
 
-  /** Crea instancias recurrentes; las que ya existen (mismo source + período) se ignoran. */
+  /** Creates recurring instances; existing ones (same source + period) are skipped. */
   createRecurringInstances(
     data: {
       amount: string;

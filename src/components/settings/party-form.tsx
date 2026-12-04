@@ -15,7 +15,7 @@ type Values = z.input<typeof clientSchema>;
 
 type PartyFormProps = {
   defaultValues?: Party;
-  /** El emisor necesita email; el cliente no. */
+  /** The issuer needs an email; the client doesn't. */
   emailRequired?: boolean;
   onSubmit: (data: Values) => void;
   isPending: boolean;

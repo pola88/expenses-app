@@ -17,7 +17,7 @@ import type { Invoice } from '@/types/invoice';
 type Values = {
   amount: string;
   date: string;
-  /** Vacío hasta que se elige: así nunca se duplica un ingreso sin querer. */
+  /** Empty until chosen, so an income is never duplicated by accident. */
   incomeMode: '' | 'create' | 'link' | 'none';
   incomeId?: string;
 };

@@ -56,7 +56,7 @@ describe('wallet.service', () => {
     ]);
     prismaMock.currencyExchange.groupBy = vi.fn(async (args: { by: string[] }) => {
       calls.push('exchangeSums');
-      // 100 USD → 120.000 ARS
+      // 100 USD → 120,000 ARS
       return args.by[0] === 'fromCurrency'
         ? [{ fromCurrency: 'USD', _sum: { fromAmount: dec('100') } }]
         : [{ toCurrency: 'ARS', _sum: { toAmount: dec('120000') } }];

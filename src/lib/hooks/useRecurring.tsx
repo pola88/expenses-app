@@ -7,7 +7,7 @@ export type RecurringFilter = 'active' | 'paused' | 'all';
 
 const PREVIEW_SIZE = 3;
 
-/** Cantidades, total por mes y nombres de los recurrentes activos. */
+/** Counts, monthly total and names of active recurring items. */
 export const useRecurringSummary = (templates: RecurringTemplate[]) =>
   useMemo(() => {
     const active = templates
@@ -31,7 +31,7 @@ export const useRecurringSummary = (templates: RecurringTemplate[]) =>
     };
   }, [templates]);
 
-/** Filtro por estado y búsqueda del panel de recurrentes. */
+/** Status filter and search for the recurring panel. */
 export const useRecurringFilter = (templates: RecurringTemplate[]) => {
   const [filter, setFilter] = useState<RecurringFilter>('active');
   const [query, setQuery] = useState('');
@@ -50,6 +50,6 @@ export const useRecurringFilter = (templates: RecurringTemplate[]) => {
   return { filter, setFilter, query, setQuery, filtered };
 };
 
-/** Los gastos sin descripción se muestran con el nombre de su categoría. */
+/** Expenses without a description are shown with their category name. */
 export const getTemplateName = (t: RecurringTemplate) =>
   t.description || (t.type === 'expense' ? t.category.name : '');

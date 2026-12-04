@@ -6,19 +6,19 @@ import type { MovementType, RecurringTemplate } from '@/types/movement';
 
 const onError = (err: Error) => toast.error(err.message);
 
-/** Refresca la wallet, las facturas y todas las listas de movimientos. */
+/** Refreshes the wallet, invoices and all movement lists. */
 export const useInvalidateMovements = () => {
   const qc = useQueryClient();
   return () => {
     const types: MovementType[] = ['expense', 'income', 'exchange'];
     qc.invalidateQueries({ queryKey: walletKeys.all });
-    // Un ingreso puede estar unido al pago de una factura
+    // An income can be linked to an invoice payment
     qc.invalidateQueries({ queryKey: invoiceKeys.all });
     types.forEach((type) => qc.invalidateQueries({ queryKey: movementKeys.all(type) }));
   };
 };
 
-/** Crea un movimiento, o lo edita si recibe `editId`. */
+/** Creates a movement, or edits it when given `editId`. */
 export const useSaveMovement = <T extends object>(
   type: MovementType,
   { editId, onSuccess }: { editId?: string; onSuccess: () => void }
@@ -50,7 +50,7 @@ export const useDeleteMovement = (onSuccess: () => void) => {
   });
 };
 
-/** Pausa un recurrente activo o reanuda uno pausado. */
+/** Pauses an active recurring item or resumes a paused one. */
 export const useToggleRecurring = (onSuccess: (active: boolean) => void) => {
   const invalidate = useInvalidateMovements();
   return useMutation({

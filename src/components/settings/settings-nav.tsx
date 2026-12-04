@@ -10,7 +10,7 @@ export function SettingsNav() {
   const pathname = usePathname();
 
   const items = [
-    // En mobile no entra en el menú inferior
+    // On mobile it doesn't fit in the bottom nav
     { href: '/invoices', label: t('invoicesLabel'), mobileOnly: true },
     { href: '/settings/categories', label: t('categoriesLabel') },
     { href: '/settings/clients', label: t('clientsLabel') },

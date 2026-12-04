@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 
-/** Ingresos ahora es un filtro de Movimientos. Se mantiene la ruta para links viejos. */
+/** Income is now a filter on Transactions. The route is kept for old links. */
 export default function IncomePage() {
   redirect('/transactions?type=income');
 }

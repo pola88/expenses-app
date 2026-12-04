@@ -63,7 +63,7 @@ export function RecurringRow({ template, disabled, onEdit, onToggle }: Recurring
 
   return (
     <li className="flex items-center gap-2 py-1.5 md:gap-3 md:py-3">
-      {/* Desktop: botones. Mobile: tocar la fila edita y el switch pausa. */}
+      {/* Desktop: buttons. Mobile: tapping the row edits and the switch pauses. */}
       <div className="hidden min-w-0 flex-1 items-center gap-3 md:flex">{content}</div>
       <button
         type="button"

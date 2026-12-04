@@ -20,7 +20,7 @@ export type WalletSummary = {
 
 export type { Movement };
 
-/** Saldo actual por moneda. Sincroniza recurrentes antes de calcular. */
+/** Current balance per currency. Syncs recurring items before calculating. */
 export async function getWalletBalance(householdId: string): Promise<WalletBalance> {
   await ensureRecurringSynced(householdId);
   return computeBalance(householdId);
@@ -86,7 +86,7 @@ export async function getWalletSummary(householdId: string, month: Date): Promis
   const from = new Date(Date.UTC(y, mo, 1));
   const to = new Date(Date.UTC(y, mo + 1, 0, 23, 59, 59, 999));
 
-  // Sincronizar antes de leer: si no, las queries en paralelo pueden no ver las instancias nuevas.
+  // Sync before reading: otherwise the parallel queries may not see the new instances.
   await ensureRecurringSynced(householdId);
 
   const [balance, monthIncomes, monthExpenses, monthExchanges] = await Promise.all([
@@ -105,7 +105,7 @@ export async function getWalletSummary(householdId: string, month: Date): Promis
   const incomes = { ARS: sum(monthIncomes, 'ARS'), USD: sum(monthIncomes, 'USD') };
   const expenses = { ARS: sum(monthExpenses, 'ARS'), USD: sum(monthExpenses, 'USD') };
 
-  // Efecto neto de los cambios sobre cada moneda: lo que salió (−) y lo que entró (+)
+  // Net effect of exchanges on each currency: what went out (−) and what came in (+)
   let exchangeARS = new Decimal(0);
   let exchangeUSD = new Decimal(0);
   for (const ex of monthExchanges) {

@@ -26,7 +26,7 @@ const addressFields = {
     .array(z.object({ label: text(50), value: text(100) }))
     .max(10)
     .nullish()
-    // Las facturas viejas no tienen este dato
+    // Older invoices don't have this field
     .transform((v) => v ?? []),
 };
 const email = z.string().trim().email().max(200);
@@ -39,7 +39,7 @@ export const clientSchema = z.object({
     .nullish()
     .transform((v) => v || null),
 });
-/** Datos congelados en una factura emitida. */
+/** Data frozen on an issued invoice. */
 export const partySchema = clientSchema;
 
 export const invoiceItemSchema = z.object({ description: text(200), rate: money, currency });
@@ -47,7 +47,7 @@ export const archiveSchema = z.object({ archived: z.boolean() });
 
 const invoiceFields = z.object({
   clientId: z.string().min(1),
-  /** Vacío: se asigna solo al emitir. En mayúsculas, así "inv-1" e "INV-1" son el mismo. */
+  /** Empty: assigned automatically on issue. Uppercased, so "inv-1" and "INV-1" are the same. */
   number: z
     .string()
     .trim()
@@ -93,7 +93,7 @@ export const nextNumberSchema = z.object({
   invoiceId: z.string().min(1).optional(),
 });
 
-/** Fecha de hoy según el navegador. */
+/** Today's date according to the browser. */
 export const duplicateInvoiceSchema = z.object({ date: z.coerce.date() });
 export const recurringActiveSchema = z.object({ active: z.boolean() });
 

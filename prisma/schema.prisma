@@ -117,7 +117,7 @@ model Income {
   recurringDay      Int?
   recurringActive   Boolean  @default(true)
   recurringSourceId String?
-  /// Mes de la instancia recurrente ("YYYY-MM"). Junto con recurringSourceId evita duplicados.
+  /// Month of the recurring instance ("YYYY-MM"). Together with recurringSourceId it prevents duplicates.
   recurringPeriod   String?
   createdAt         DateTime @default(now())
 
@@ -147,7 +147,7 @@ model Expense {
   recurringDay      Int?
   recurringActive   Boolean  @default(true)
   recurringSourceId String?
-  /// Mes de la instancia recurrente ("YYYY-MM"). Junto con recurringSourceId evita duplicados.
+  /// Month of the recurring instance ("YYYY-MM"). Together with recurringSourceId it prevents duplicates.
   recurringPeriod   String?
   createdAt         DateTime @default(now())
 
@@ -217,7 +217,7 @@ model TelegramLinkCode {
 
 // ─── Invoices ──────────────────────────────────────
 
-/// Datos del emisor ("From"). Uno por usuario.
+/// Issuer data ("From"). One per user.
 model IssuerProfile {
   id           String   @id @default(cuid())
   name         String
@@ -228,7 +228,7 @@ model IssuerProfile {
   country      String
   taxId        String?
   email        String
-  /// Lista de { label, value }.
+  /// List of { label, value }.
   customFields Json     @default("[]")
   createdAt    DateTime @default(now())
 
@@ -246,7 +246,7 @@ model Client {
   country      String
   taxId        String?
   email        String?
-  /// Lista de { label, value }.
+  /// List of { label, value }.
   customFields Json      @default("[]")
   archivedAt   DateTime?
   createdAt    DateTime  @default(now())
@@ -272,7 +272,7 @@ model InvoiceItem {
   @@index([householdId])
 }
 
-/// Pagada, parcial y vencida no se guardan: se calculan.
+/// Paid, partially paid and overdue are not stored: they are computed.
 enum InvoiceStatus {
   DRAFT
   ISSUED
@@ -281,26 +281,26 @@ enum InvoiceStatus {
 
 model Invoice {
   id                  String        @id @default(cuid())
-  /// Se asigna al emitir.
+  /// Assigned on issue.
   number              String?
   status              InvoiceStatus @default(DRAFT)
   currency            Currency
   date                DateTime
   dueDate             DateTime
-  /// Copias fijas que se guardan al emitir.
+  /// Frozen copies saved on issue.
   issuerSnapshot      Json?
   clientSnapshot      Json?
   isRecurring         Boolean       @default(false)
   recurringDay        Int?
   recurringActive     Boolean       @default(true)
   recurringSourceId   String?
-  /// En un template: último mes generado ("YYYY-MM"). Evita duplicados.
+  /// On a template: last generated month ("YYYY-MM"). Prevents duplicates.
   lastGeneratedPeriod String?
   createdAt           DateTime      @default(now())
 
   householdId String
   household   Household @relation(fields: [householdId], references: [id])
-  /// Quien la creó. Es también el emisor.
+  /// Who created it. Also the issuer.
   userId      String
   user        User      @relation(fields: [userId], references: [id])
   clientId    String
@@ -336,7 +336,7 @@ model InvoicePayment {
   id            String   @id @default(cuid())
   amount        Decimal  @db.Decimal(18, 2)
   date          DateTime
-  /// El ingreso lo creó este pago (no existía antes).
+  /// The income was created by this payment (it didn't exist before).
   incomeCreated Boolean  @default(false)
   createdAt     DateTime @default(now())
 

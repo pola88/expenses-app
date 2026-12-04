@@ -17,7 +17,7 @@ const parse = (value?: string) => {
   }
 };
 
-/** Subtotal, comisión y monto que se recibe. La comisión fija va en la moneda que se recibe. */
+/** Subtotal, fee and received amount. The fixed fee is in the received currency. */
 export function computeExchange(input: ExchangeInput) {
   const from = parse(input.fromAmount);
   const rate = parse(input.exchangeRate);

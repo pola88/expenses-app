@@ -16,7 +16,7 @@ type RecurrenceFieldsProps = {
   recurringDay?: number;
   onChange: (isRecurring: boolean, day?: number) => void;
   error?: string;
-  /** En mobile arranca resumido en una línea, salvo que se esté editando. */
+  /** On mobile it starts collapsed to one line, unless editing. */
   startOpen: boolean;
 };
 

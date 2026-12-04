@@ -15,7 +15,7 @@ type Currency = 'USD' | 'ARS';
 type CurrencyStatementProps = {
   currency: Currency;
   householdId: string;
-  /** Summary ya calculado en el server para el mes seleccionado. */
+  /** Summary already computed on the server for the selected month. */
   initialData?: WalletSummary;
 };
 

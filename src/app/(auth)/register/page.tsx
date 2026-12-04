@@ -27,7 +27,7 @@ export default function RegisterPage() {
     formState: { errors, isSubmitting },
   } = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
-    // El campo de household oculto no debe validar ni bloquear el envío
+    // The hidden household field must not validate or block submission
     shouldUnregister: true,
   });
 

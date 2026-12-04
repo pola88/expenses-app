@@ -10,7 +10,7 @@ import { MovementRow } from './movement-row';
 type MovementListProps = {
   movements: Movement[];
   title?: string;
-  /** Reemplaza el mensaje de lista vacía. */
+  /** Replaces the empty-list message. */
   empty?: { title: string; description: string };
   /** Rendered inside the card, below the table (e.g. pagination). */
   footer?: ReactNode;

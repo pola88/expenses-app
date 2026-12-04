@@ -5,7 +5,7 @@ type Amount = { toString(): string };
 type Line = { quantity: Amount; rate: Amount };
 export type StoredStatus = 'DRAFT' | 'ISSUED' | 'CANCELLED';
 
-/** Importe de un renglón, redondeado a 2 decimales. Vacío o incompleto cuenta como 0. */
+/** Line amount, rounded to 2 decimals. Empty or incomplete counts as 0. */
 export function lineAmount({ quantity, rate }: Line): Decimal {
   return new Decimal(quantity.toString() || 0)
     .times(rate.toString() || 0)
@@ -30,7 +30,7 @@ type StateInput = {
   today: Date;
 };
 
-/** Vence al terminar el día de vencimiento. Vencida gana sobre pago parcial. */
+/** Overdue once the due date ends. Overdue takes precedence over partially paid. */
 export function invoiceState({ status, total, paid, dueDate, today }: StateInput): InvoiceState {
   if (status === 'DRAFT') return 'draft';
   if (status === 'CANCELLED') return 'cancelled';
@@ -39,17 +39,17 @@ export function invoiceState({ status, total, paid, dueDate, today }: StateInput
   return paid.gt(0) ? 'partial' : 'issued';
 }
 
-/** "INV-" + año y mes de la factura: "INV-2611". */
+/** "INV-" + invoice year and month: "INV-2611". */
 export function numberPrefix(date: Date): string {
   const iso = date.toISOString();
   return `INV-${iso.slice(2, 4)}${iso.slice(5, 7)}`;
 }
 
-/** Siguiente número del mes, a partir de los ya usados con ese prefijo. */
+/** Next number for the month, based on the ones already used with that prefix. */
 export function nextNumber(prefix: string, used: (string | null)[]): string {
   const last = used.reduce((max, number) => {
     const suffix = number?.startsWith(prefix) ? number.slice(prefix.length) : '';
-    // Un número escrito a mano puede no seguir el formato: no cuenta
+    // A manually typed number may not follow the format: it doesn't count
     return /^\d{1,6}$/.test(suffix) ? Math.max(max, parseInt(suffix, 10)) : max;
   }, 0);
   return `${prefix}${String(last + 1).padStart(3, '0')}`;

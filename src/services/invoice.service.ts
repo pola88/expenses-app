@@ -18,7 +18,7 @@ const MAX_NUMBER_ATTEMPTS = 5;
 const isUniqueError = (e: unknown) =>
   e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002';
 
-/** Forma que sale por la API: totales y estado calculados. */
+/** Shape returned by the API: computed totals and status. */
 export function toInvoice(record: InvoiceRecord, today = new Date()): Invoice {
   const { total, paid, balance } = invoiceTotals(record.lines, record.payments);
   const issuer = record.issuerSnapshot ?? record.user.issuerProfile;
@@ -56,7 +56,7 @@ export function toInvoice(record: InvoiceRecord, today = new Date()): Invoice {
   };
 }
 
-/** Un cliente archivado solo sirve si la factura ya lo tenía. */
+/** An archived client is only allowed if the invoice already had it. */
 async function checkClient(clientId: string, householdId: string, currentClientId?: string) {
   const client = await clientService.getById(clientId, householdId);
   if (client.archivedAt && clientId !== currentClientId) {
@@ -64,7 +64,7 @@ async function checkClient(clientId: string, householdId: string, currentClientI
   }
 }
 
-/** Corre `fn` con la factura bloqueada, así dos pedidos a la vez no se pisan. */
+/** Runs `fn` with the invoice locked, so concurrent requests don't overwrite each other. */
 function withLock<T>(
   id: string,
   householdId: string,
@@ -78,7 +78,7 @@ function withLock<T>(
   });
 }
 
-/** Número repetido al guardar un borrador. */
+/** Duplicate number when saving a draft. */
 async function checkNumber<T>(save: () => Promise<T>): Promise<T> {
   try {
     return await save();
@@ -130,7 +130,7 @@ export const invoiceService = {
     );
   },
 
-  /** Número que tocaría al emitir. El contador es del emisor: quien creó la factura. */
+  /** Number it would get on issue. The counter belongs to the issuer: whoever created the invoice. */
   async getNextNumber(
     date: Date,
     invoiceId: string | undefined,
@@ -171,7 +171,7 @@ export const invoiceService = {
     });
   },
 
-  /** Asigna número si no tiene y congela los datos de emisor y cliente. */
+  /** Assigns a number if missing and freezes the issuer and client data. */
   async issue(id: string, householdId: string) {
     for (let attempt = 1; ; attempt++) {
       try {
@@ -196,7 +196,7 @@ export const invoiceService = {
           );
         });
       } catch (e) {
-        // Otra emisión tomó el mismo número: se reintenta con el siguiente.
+        // Another issue took the same number: retry with the next one.
         if (!isUniqueError(e)) throw e;
         if (attempt === MAX_NUMBER_ATTEMPTS) {
           throw new ConflictError('No se pudo asignar el número. Probá de nuevo');
@@ -217,7 +217,7 @@ export const invoiceService = {
     });
   },
 
-  /** Borrador nuevo con fecha de hoy y el mismo plazo. El emisor es quien duplica. */
+  /** New draft dated today with the same payment term. The issuer is whoever duplicates it. */
   async duplicate(id: string, householdId: string, userId: string, today: Date) {
     const source = await this.getById(id, householdId);
     await checkClient(source.clientId, householdId);
@@ -241,7 +241,7 @@ export const invoiceService = {
     return toInvoice(await invoiceRepository.update(id, householdId, { recurringActive: active }));
   },
 
-  /** Crea los borradores del mes. Un borrador borrado no vuelve ese mes. */
+  /** Creates the month's drafts. A deleted draft doesn't come back that month. */
   async syncRecurring(householdId: string, today = new Date()) {
     const templates = await invoiceRepository.findActiveTemplates(householdId);
     const year = today.getFullYear();
@@ -336,7 +336,7 @@ export const invoiceService = {
     }
   },
 
-  /** El ingreso solo se borra si lo creó este pago y se pidió. */
+  /** The income is only deleted if this payment created it and deletion was requested. */
   async deletePayment(id: string, paymentId: string, deleteIncome: boolean, householdId: string) {
     await withLock(id, householdId, async (db, record) => {
       const payment = record.payments.find((p) => p.id === paymentId);

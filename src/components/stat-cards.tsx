@@ -5,7 +5,7 @@ type StatCardsProps = {
   className?: string;
 };
 
-/** Tarjeta única dividida en columnas iguales, una por dato. */
+/** Single card split into equal columns, one per stat. */
 export function StatCards({ items, className }: StatCardsProps) {
   return (
     <dl

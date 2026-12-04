@@ -20,6 +20,10 @@ El Meta Agent orquesta los demás agentes según el tipo de request:
 Siempre leé el agente relevante antes de responder.
 Todo cambio de código sigue `/agents/builder.md` y se revisa con `/agents/reviewer.md`.
 
+## Comentarios en el código
+
+Todos los comentarios del código (`//`, `/** */`, `{/* */}`, `///` de Prisma, `--` de SQL) van en inglés. Los textos de la UI siguen yendo en `messages/`.
+
 Contexto del proyecto (única fuente):
 
 @CONTEXT.md

@@ -49,6 +49,7 @@ El código viejo no siempre cumple estas reglas. No lo uses como ejemplo si las 
 - Copiar un componente para cambiar un detalle
 - `as unknown as` para esquivar un tipo
 - Código comentado o imports sin usar
+- Comentarios en español. Van siempre en inglés
 
 ## Cuándo extraer
 

@@ -10,7 +10,7 @@ type AmountFieldProps = {
   registration: UseFormRegisterReturn;
   error?: string;
   currency: Currency;
-  /** Sin esto la moneda se muestra fija. */
+  /** Without this the currency is shown as fixed. */
   onCurrencyChange?: (currency: Currency) => void;
 };
 

@@ -15,9 +15,9 @@ type MyToggleProps<T extends string> = {
   currentValue: T;
   onChange: (value: T) => void;
   label?: string;
-  /** Las opciones ocupan todo el ancho, en partes iguales. */
+  /** Options take the full width, in equal parts. */
   fullWidth?: boolean;
-  /** Para códigos de moneda. */
+  /** For currency codes. */
   mono?: boolean;
   className?: string;
 };

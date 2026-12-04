@@ -4,7 +4,7 @@ import { invoiceItemService } from '@/services/invoice-item.service';
 
 type Params = { params: Promise<{ id: string }> };
 
-/** Con `{ archived }` archiva o recupera. Si no, edita los datos. */
+/** With `{ archived }` it archives or restores. Otherwise it edits the data. */
 export const PATCH = (req: Request, { params }: Params) =>
   apiHandler(async (req, { householdId }) => {
     const { id } = await params;

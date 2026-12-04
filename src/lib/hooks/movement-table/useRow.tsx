@@ -5,11 +5,11 @@ import type { Movement } from '@/types/movement';
 
 type RowView = {
   icon: string;
-  /** Color de la categoría; sin esto el ícono usa `iconClassName`. */
+  /** Category color; without it the icon uses `iconClassName`. */
   iconColor?: string;
   iconClassName?: string;
   title: string;
-  /** Detalle debajo del título. */
+  /** Detail below the title. */
   meta?: string;
   category: string;
   amount: { value: string; short: string; currency: string; className: string };
@@ -60,7 +60,7 @@ export const useRowView = (movement: Movement): RowView => {
 
 type Commission = { commissionType: string; commissionValue: string; toCurrency: string };
 
-/** Comisión legible, o vacío si el cambio no tuvo. */
+/** Readable fee, or empty if the exchange had none. */
 export const formatCommission = ({ commissionType, commissionValue, toCurrency }: Commission) => {
   if (new Decimal(commissionValue).lte(0)) return '';
   const value = formatAmount(commissionValue);

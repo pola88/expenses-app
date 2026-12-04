@@ -27,7 +27,7 @@ export const RecurringTransactions = ({ type }: { type: RecurringType }) => {
 
   return (
     <>
-      {/* Desktop: una línea con botón */}
+      {/* Desktop: one line with a button */}
       <div className="hidden flex-wrap items-center gap-x-3.5 gap-y-2 rounded-xl border bg-sidebar py-2.5 pr-3 pl-4 text-[13px] whitespace-nowrap text-secondary-foreground md:flex lg:flex-nowrap">
         <span className="font-semibold text-foreground">{t(type)}</span>
         <span>{counts}</span>
@@ -46,7 +46,7 @@ export const RecurringTransactions = ({ type }: { type: RecurringType }) => {
         </Button>
       </div>
 
-      {/* Mobile: toda la fila se toca */}
+      {/* Mobile: the whole row is tappable */}
       <button
         type="button"
         onClick={() => setOpen(true)}

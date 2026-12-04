@@ -5,7 +5,7 @@ type SettingsSectionProps = {
   title: string;
   description?: string;
   action?: ReactNode;
-  /** Sin límite de ancho (para listas). */
+  /** No max width (for lists). */
   wide?: boolean;
   children: ReactNode;
 };

@@ -22,7 +22,7 @@ export function MovementRow({ movement }: { movement: Movement }) {
         {date}
       </TableCell>
 
-      {/* max-w-0 + w-full: la columna toma el espacio libre y el texto se corta */}
+      {/* max-w-0 + w-full: the column takes the free space and the text is truncated */}
       <TableCell className="w-full max-w-0 py-3 pl-4 md:py-2.5 md:pl-2">
         <div className="flex min-w-0 items-center gap-3">
           <CategoryIcon icon={view.icon} color={view.iconColor} className={view.iconClassName} />

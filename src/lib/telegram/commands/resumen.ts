@@ -6,7 +6,7 @@ import { sendMessage } from '../client';
 
 export async function handleResumen(link: TelegramLink) {
   const now = new Date();
-  // El breakdown corre en paralelo al summary, así que sincronizamos antes para que ambos vean lo mismo.
+  // The breakdown runs in parallel with the summary, so we sync first so both see the same data.
   await ensureRecurringSynced(link.householdId);
   const [summary, breakdown] = await Promise.all([
     getWalletSummary(link.householdId, now),

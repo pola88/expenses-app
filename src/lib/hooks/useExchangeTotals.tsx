@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import Decimal from 'decimal.js';
 import type { MovementExchange } from '@/types/movement';
 
-/** USD vendidos, USD comprados y cotización promedio de venta (ARS recibidos por USD). */
+/** USD sold, USD bought and average selling rate (ARS received per USD). */
 export const useExchangeTotals = (exchanges: MovementExchange[]) =>
   useMemo(() => {
     const sales = exchanges.filter((x) => x.fromCurrency === 'USD');

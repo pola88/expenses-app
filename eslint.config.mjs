@@ -16,7 +16,7 @@ export default tseslint.config(
     },
   },
   {
-    // Reglas de agents/builder.md. Empiezan como avisos: el código viejo aún no cumple.
+    // Rules from agents/builder.md. They start as warnings: older code doesn't comply yet.
     files: ['src/components/**/*.tsx', 'src/app/**/*.tsx', 'src/lib/hooks/**/*.tsx'],
     rules: {
       'no-restricted-imports': [

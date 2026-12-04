@@ -1,7 +1,7 @@
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
-/** Navegación principal, compartida por el menú lateral y el inferior. */
+/** Main navigation, shared by the sidebar and the bottom nav. */
 export const useNavItems = () => {
   const t = useTranslations('nav');
   const pathname = usePathname();

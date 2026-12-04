@@ -25,7 +25,7 @@ const template = (id: string, recurringDay: number) => ({
 describe('incomeService.syncRecurringIncomes', () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    vi.setSystemTime(new Date(2026, 10, 8, 12)); // 8 nov 2026, hora local
+    vi.setSystemTime(new Date(2026, 10, 8, 12)); // Nov 8 2026, local time
     vi.resetAllMocks();
   });
   afterEach(() => vi.useRealTimers());
