@@ -10,6 +10,7 @@ import { loginSchema, LoginInput } from '@/dtos/auth.dto';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Field } from '@/components/ui/field';
+import { PasswordInput } from '@/components/ui/password-input';
 import { AuthCard, AuthError } from '@/components/auth/auth-card';
 
 export default function LoginPage() {
@@ -51,9 +52,8 @@ export default function LoginPage() {
           />
         </Field>
         <Field label={t('password')} htmlFor="password" error={errors.password?.message}>
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
             placeholder={t('passwordPlaceholder')}
             autoComplete="current-password"
             {...register('password')}

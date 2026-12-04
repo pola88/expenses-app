@@ -4,7 +4,7 @@ import { createRateLimiter } from '@/lib/rate-limit';
 
 const isRateLimited = createRateLimiter(60_000, 10);
 
-const RATE_LIMITED_PATHS = ['/api/auth/register', '/api/auth/signin'];
+const RATE_LIMITED_PATHS = ['/api/auth/register', '/api/auth/signin', '/api/account/password'];
 
 export default auth((req) => {
   if (RATE_LIMITED_PATHS.includes(req.nextUrl.pathname)) {

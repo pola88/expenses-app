@@ -15,7 +15,8 @@
     "amountPlaceholder": "0,00",
     "currency": "Moneda",
     "prevMonth": "Mes anterior",
-    "nextMonth": "Mes siguiente"
+    "nextMonth": "Mes siguiente",
+    "showPassword": "Mostrar contraseña"
   },
   "nav": {
     "home": "Inicio",
@@ -268,6 +269,23 @@
       "removeCustom": "Quitar campo",
       "addCustom": "Agregar campo",
       "invalidCustom": "Completá el nombre y el valor de cada campo."
+    },
+    "password": {
+      "title": "Contraseña",
+      "description": "Cambiá la contraseña con la que entrás a la app.",
+      "currentPassword": "Contraseña actual",
+      "newPassword": "Contraseña nueva",
+      "confirmPassword": "Repetir contraseña nueva",
+      "submit": "Cambiar contraseña",
+      "submitting": "Cambiando...",
+      "saved": "Contraseña actualizada",
+      "errors": {
+        "required": "Ingresá tu contraseña actual",
+        "wrong": "La contraseña actual no es correcta",
+        "tooShort": "Tiene que tener al menos 8 caracteres",
+        "mismatch": "Las contraseñas no coinciden",
+        "same": "Tiene que ser distinta de la actual"
+      }
     }
   },
   "quickAdd": {

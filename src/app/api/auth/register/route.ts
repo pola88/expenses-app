@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
-import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/prisma';
 import { registerSchema } from '@/dtos/auth.dto';
+import { hashPassword } from '@/lib/password';
 
 export async function POST(req: Request) {
   const body = await req.json();
@@ -12,7 +12,7 @@ export async function POST(req: Request) {
   const exists = await prisma.user.findUnique({ where: { email } });
   if (exists) return NextResponse.json({ error: 'No se pudo crear la cuenta' }, { status: 409 });
 
-  const passwordHash = await bcrypt.hash(password, 12);
+  const passwordHash = await hashPassword(password);
   const user = await prisma.user.create({
     data: {
       name,

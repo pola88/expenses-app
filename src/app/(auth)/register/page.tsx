@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { MyToggle } from '@/components/toggle';
 import { Field } from '@/components/ui/field';
+import { PasswordInput } from '@/components/ui/password-input';
 import { AuthCard, AuthError } from '@/components/auth/auth-card';
 
 type HouseholdMode = 'create' | 'join';
@@ -85,7 +86,6 @@ export default function RegisterPage() {
         <Field label={t('name')} htmlFor="name" error={errors.name?.message}>
           <Input
             id="name"
-
             placeholder={t('namePlaceholder')}
             autoComplete="name"
             {...register('name')}
@@ -101,9 +101,8 @@ export default function RegisterPage() {
           />
         </Field>
         <Field label={t('password')} htmlFor="password" error={errors.password?.message}>
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
             placeholder={t('passwordPlaceholder')}
             autoComplete="new-password"
             {...register('password')}

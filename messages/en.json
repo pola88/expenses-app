@@ -15,7 +15,8 @@
     "amountPlaceholder": "0.00",
     "currency": "Currency",
     "prevMonth": "Previous month",
-    "nextMonth": "Next month"
+    "nextMonth": "Next month",
+    "showPassword": "Show password"
   },
   "nav": {
     "home": "Home",
@@ -302,6 +303,23 @@
       "removeCustom": "Remove field",
       "addCustom": "Add field",
       "invalidCustom": "Fill in the name and value of every field."
+    },
+    "password": {
+      "title": "Password",
+      "description": "Change the password you use to sign in.",
+      "currentPassword": "Current password",
+      "newPassword": "New password",
+      "confirmPassword": "Repeat new password",
+      "submit": "Change password",
+      "submitting": "Changing...",
+      "saved": "Password updated",
+      "errors": {
+        "required": "Enter your current password",
+        "wrong": "The current password is incorrect",
+        "tooShort": "Must be at least 8 characters",
+        "mismatch": "Passwords don't match",
+        "same": "Must be different from the current one"
+      }
     }
   },
   "quickAdd": {
