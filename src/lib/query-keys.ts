@@ -24,5 +24,19 @@ export const categoryKeys = {
   usage: ['categories', 'usage'] as const,
 };
 
+/** Invalidar `invoiceKeys.all` refresca listas, detalle y mensuales. */
+export const invoiceKeys = {
+  all: ['invoices'] as const,
+  list: ['invoices', 'list'] as const,
+  templates: ['invoices', 'templates'] as const,
+  detail: (id: string) => ['invoices', 'detail', id] as const,
+  nextNumbers: ['invoices', 'next-number'] as const,
+  nextNumber: (date: string, id?: string) => [...invoiceKeys.nextNumbers, date, id] as const,
+  linkableIncomes: (id: string) => ['invoices', 'detail', id, 'incomes'] as const,
+};
+export const clientsKey = ['clients'] as const;
+export const invoiceItemsKey = ['invoice-items'] as const;
+export const issuerKey = ['issuer'] as const;
+
 export const householdKey = ['household'] as const;
 export const telegramLinkKey = ['telegram-link'] as const;

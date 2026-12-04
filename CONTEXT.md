@@ -53,7 +53,7 @@ src/
 ├── actions/        ← hooks de TanStack Query (api-calls, movements, settings) y server action de idioma
 ├── app/
 │   ├── (auth)/     ← login, register
-│   ├── (app)/      ← dashboard, transactions, exchanges, settings
+│   ├── (app)/      ← dashboard, transactions, exchanges, invoices, settings
 │   └── api/        ← API routes
 ├── components/
 │   ├── ui/         ← shadcn/ui y piezas base
@@ -62,6 +62,7 @@ src/
 │   ├── movement/   ← filas y listas de movimientos
 │   ├── quick-add/  ← formularios de gasto, ingreso y cambio
 │   ├── exchanges/    ← tabla de /exchanges
+│   ├── invoices/     ← partes de /invoices
 │   ├── settings/     ← partes de /settings
 │   ├── summary/    ← resumen por moneda
 │   └── transactions/ ← partes de /transactions
@@ -70,6 +71,7 @@ src/
 ├── lib/
 │   ├── hooks/      ← hooks de UI y lógica
 │   ├── telegram/   ← bot y comandos
+│   ├── pdf/        ← plantilla del PDF de facturas
 │   ├── api.ts      ← apiHandler
 │   ├── fetch.ts    ← apiFetch
 │   ├── money.ts    ← formato de plata
@@ -116,6 +118,7 @@ src/
 29. **Gastos recurrentes** — mismo patrón template/instancia que ingresos: `isRecurring`, `recurringDay`, `recurringActive`, `recurringSourceId` en `Expense`. Auto-sync en `getWalletBalance`. Se editan, pausan y reanudan desde el panel "Gestionar" de /transactions
 30. **Movimiento del mes** — `WalletSummary.month.exchanges` (efecto neto de los cambios sobre cada moneda) + `month.net` (`ingresos − gastos + cambios` por moneda). Muestra cuánto varió el saldo de cada moneda ese mes contando exchanges. Statement por moneda (Ingresos/Gastos/Cambios/Resultado) en `components/summary/currency-statement.tsx` y líneas "Cambios"/"Resultado" en el `/resumen` de Telegram. Sin comisión de exchange (usa `fromAmount`/`toAmount` directo, igual que `getWalletBalance`)
 31. **Bot de Telegram** — vinculación en /settings/telegram y comandos en `lib/telegram/commands`
+32. **Facturas** — /invoices, con clientes, ítems y datos del emisor en /settings. PDF en inglés (`lib/pdf/invoice-document.tsx`). Ver "Modelo de facturas"
 
 ---
 
@@ -130,6 +133,19 @@ Los ingresos recurrentes usan un modelo de **template + instancias**:
 - **Idempotencia**: cada instancia guarda `recurringPeriod` (`"YYYY-MM"`) con `@@unique([recurringSourceId, recurringPeriod])` y se crea con `createMany({ skipDuplicates: true })`. Requests concurrentes no duplican instancias.
 - **Query keys**: todas las de wallet salen de `walletKeys` (`lib/query-keys.ts`) y cuelgan de `['wallet']`. Invalidar con `walletKeys.all`.
 - **Tests**: Vitest (`npm test`), archivos `src/**/*.test.ts`.
+
+---
+
+## Modelo de facturas
+
+- **Estados guardados**: borrador, emitida, anulada. Pagada, pago parcial y vencida se calculan (`lib/invoice.ts`).
+- **Número**: se puede escribir en el borrador (queda reservado). Si está vacío, se asigna al emitir: `INV-` + año + mes + contador, por emisor. `@@unique([userId, number])` y reintento evitan repetidos.
+- **Copias fijas**: al emitir se guardan los datos del emisor y del cliente. Una emitida no se edita: se anula y se duplica.
+- **Campos personalizados**: cliente y emisor guardan `customFields` (lista de `{ label, value }`), que salen en el PDF.
+- **Emisor**: siempre es quien creó la factura. Cada usuario tiene su `IssuerProfile`.
+- **Pagos**: al cargarlos se elige crear un ingreso, unir uno que ya existe o no tocar el saldo. Los pagos nunca suman a la wallet, solo los ingresos.
+- **Cambios de una factura**: corren con la fila bloqueada (`withLock` en `invoice.service.ts`).
+- **Mensuales**: template con `isRecurring: true`. El borrador se crea al listar facturas. `lastGeneratedPeriod` evita duplicados y que vuelva un borrador borrado.
 
 ---
 

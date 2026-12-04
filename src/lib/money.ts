@@ -26,3 +26,13 @@ export function formatShortAmount(amount: string | number | Decimal, currency: '
   }
   return formatAmount(value);
 }
+
+const enUS = new Intl.NumberFormat('en-US', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+/** Monto en formato inglés, para el PDF de facturas: "6,620.00". */
+export function formatAmountEn(amount: string | Decimal): string {
+  return enUS.format(new Decimal(amount.toString()).toNumber());
+}

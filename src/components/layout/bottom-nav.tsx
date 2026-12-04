@@ -11,7 +11,7 @@ import { useQuickAdd } from '../quick-add/quick-add-provider';
 export function BottomNav() {
   const { openQuickAdd } = useQuickAdd();
   const t = useTranslations('nav');
-  const items = useNavItems();
+  const items = useNavItems().filter((item) => !item.desktopOnly);
 
   return (
     <nav className="grid grid-cols-[1fr_1fr_64px_1fr_1fr] items-center border-t bg-background px-3.5 pt-2 pb-[max(env(safe-area-inset-bottom),12px)]">

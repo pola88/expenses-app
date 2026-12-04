@@ -57,6 +57,10 @@ model Household {
   expenses   Expense[]
   exchanges  CurrencyExchange[]
 
+  clients      Client[]
+  invoiceItems InvoiceItem[]
+  invoices     Invoice[]
+
   telegramLinks TelegramLink[]
 }
 
@@ -77,6 +81,9 @@ model User {
   incomes   Income[]
   expenses  Expense[]
   exchanges CurrencyExchange[]
+
+  issuerProfile IssuerProfile?
+  invoices      Invoice[]
 
   telegramLink TelegramLink?
 }
@@ -121,6 +128,8 @@ model Income {
 
   recurringSource    Income?  @relation("RecurringInstances", fields: [recurringSourceId], references: [id], onDelete: SetNull)
   recurringInstances Income[] @relation("RecurringInstances")
+
+  invoicePayment InvoicePayment?
 
   @@unique([recurringSourceId, recurringPeriod])
   @@index([householdId, date])
@@ -204,4 +213,137 @@ model TelegramLinkCode {
   createdAt DateTime @default(now())
 
   @@index([userId])
+}
+
+// ─── Invoices ──────────────────────────────────────
+
+/// Datos del emisor ("From"). Uno por usuario.
+model IssuerProfile {
+  id           String   @id @default(cuid())
+  name         String
+  address      String
+  city         String
+  state        String?
+  postalCode   String?
+  country      String
+  taxId        String?
+  email        String
+  /// Lista de { label, value }.
+  customFields Json     @default("[]")
+  createdAt    DateTime @default(now())
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Client {
+  id           String    @id @default(cuid())
+  name         String
+  address      String
+  city         String
+  state        String?
+  postalCode   String?
+  country      String
+  taxId        String?
+  email        String?
+  /// Lista de { label, value }.
+  customFields Json      @default("[]")
+  archivedAt   DateTime?
+  createdAt    DateTime  @default(now())
+
+  householdId String
+  household   Household @relation(fields: [householdId], references: [id])
+  invoices    Invoice[]
+
+  @@index([householdId])
+}
+
+model InvoiceItem {
+  id          String    @id @default(cuid())
+  description String
+  rate        Decimal   @db.Decimal(18, 2)
+  currency    Currency
+  archivedAt  DateTime?
+  createdAt   DateTime  @default(now())
+
+  householdId String
+  household   Household @relation(fields: [householdId], references: [id])
+
+  @@index([householdId])
+}
+
+/// Pagada, parcial y vencida no se guardan: se calculan.
+enum InvoiceStatus {
+  DRAFT
+  ISSUED
+  CANCELLED
+}
+
+model Invoice {
+  id                  String        @id @default(cuid())
+  /// Se asigna al emitir.
+  number              String?
+  status              InvoiceStatus @default(DRAFT)
+  currency            Currency
+  date                DateTime
+  dueDate             DateTime
+  /// Copias fijas que se guardan al emitir.
+  issuerSnapshot      Json?
+  clientSnapshot      Json?
+  isRecurring         Boolean       @default(false)
+  recurringDay        Int?
+  recurringActive     Boolean       @default(true)
+  recurringSourceId   String?
+  /// En un template: último mes generado ("YYYY-MM"). Evita duplicados.
+  lastGeneratedPeriod String?
+  createdAt           DateTime      @default(now())
+
+  householdId String
+  household   Household @relation(fields: [householdId], references: [id])
+  /// Quien la creó. Es también el emisor.
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  clientId    String
+  client      Client    @relation(fields: [clientId], references: [id])
+
+  lines    InvoiceLine[]
+  payments InvoicePayment[]
+
+  recurringSource    Invoice?  @relation("RecurringInvoiceInstances", fields: [recurringSourceId], references: [id], onDelete: SetNull)
+  recurringInstances Invoice[] @relation("RecurringInvoiceInstances")
+
+  @@unique([userId, number])
+  @@index([householdId, date])
+  @@index([householdId, isRecurring])
+  @@index([clientId])
+  @@index([recurringSourceId])
+}
+
+model InvoiceLine {
+  id          String  @id @default(cuid())
+  description String
+  quantity    Decimal @db.Decimal(10, 2)
+  rate        Decimal @db.Decimal(18, 2)
+  position    Int
+
+  invoiceId String
+  invoice   Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([invoiceId])
+}
+
+model InvoicePayment {
+  id            String   @id @default(cuid())
+  amount        Decimal  @db.Decimal(18, 2)
+  date          DateTime
+  /// El ingreso lo creó este pago (no existía antes).
+  incomeCreated Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  invoiceId String
+  invoice   Invoice @relation(fields: [invoiceId], references: [id])
+  incomeId  String? @unique
+  income    Income? @relation(fields: [incomeId], references: [id], onDelete: SetNull)
+
+  @@index([invoiceId])
 }

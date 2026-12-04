@@ -4,10 +4,10 @@ import { useTranslations } from 'next-intl';
 import { MyToggle } from '@/components/toggle';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
+import { MONTH_DAYS } from '@/lib/constants';
 import { dayOfMonth, formatDate, todayInput } from '@/lib/date';
 import { cn } from '@/lib/utils';
-
-const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
 
 type RecurrenceFieldsProps = {
   date: string;
@@ -64,18 +64,17 @@ export function RecurrenceFields({
         </Field>
         {isRecurring ? (
           <Field label={t('day')} htmlFor="recurringDay" error={error}>
-            <select
+            <NativeSelect
               id="recurringDay"
               value={recurringDay}
               onChange={(e) => onChange(true, parseInt(e.target.value, 10))}
-              className="h-11 rounded-xl border border-input bg-card px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:h-10 md:rounded-[9px] md:text-sm"
             >
-              {DAYS.map((day) => (
+              {MONTH_DAYS.map((day) => (
                 <option key={day} value={day}>
                   {t('dayOption', { day })}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </Field>
         ) : (
           <Field label={t('date')} htmlFor="date">
