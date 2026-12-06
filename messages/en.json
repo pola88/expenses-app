@@ -320,6 +320,34 @@
         "mismatch": "Passwords don't match",
         "same": "Must be different from the current one"
       }
+    },
+    "apiLabel": "API",
+    "api": {
+      "title": "API",
+      "description": "Generate an API key so another app (like n8n) can read your finance summary. Read-only.",
+      "name": "Name",
+      "namePlaceholder": "e.g. n8n",
+      "generate": "Generate key",
+      "generating": "Generating...",
+      "createdTitle": "Key “{name}” created",
+      "createdWarning": "Copy it now: you won’t see it again. If you lose it, revoke it and generate a new one.",
+      "done": "Done",
+      "createdAt": "Created {date}",
+      "lastUsed": "used {date}",
+      "neverUsed": "never used",
+      "revoke": "Revoke",
+      "revokeConfirm": "Revoke?",
+      "revoked": "API key revoked",
+      "empty": "No API keys yet.",
+      "emptyDescription": "Generate one with the form above.",
+      "loadError": "Couldn’t load API keys.",
+      "loadErrorDescription": "Reload the page to try again.",
+      "usageTitle": "How to use it",
+      "usageDescription": "Send the key in the Authorization header. Accepts ?month=YYYY-MM (defaults to the current month).",
+      "errors": {
+        "required": "Required",
+        "tooLong": "50 characters max"
+      }
     }
   },
   "quickAdd": {

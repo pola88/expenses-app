@@ -119,6 +119,7 @@ src/
 30. **Movimiento del mes** — `WalletSummary.month.exchanges` (efecto neto de los cambios sobre cada moneda) + `month.net` (`ingresos − gastos + cambios` por moneda). Muestra cuánto varió el saldo de cada moneda ese mes contando exchanges. Statement por moneda (Ingresos/Gastos/Cambios/Resultado) en `components/summary/currency-statement.tsx` y líneas "Cambios"/"Resultado" en el `/resumen` de Telegram. Sin comisión de exchange (usa `fromAmount`/`toAmount` directo, igual que `getWalletBalance`)
 31. **Bot de Telegram** — vinculación en /settings/telegram y comandos en `lib/telegram/commands`
 32. **Facturas** — /invoices, con clientes, ítems y datos del emisor en /settings. PDF en inglés (`lib/pdf/invoice-document.tsx`). Ver "Modelo de facturas"
+33. **API pública** — `GET /api/v1/summary` con API key, keys en /settings/api. Ver "API pública"
 
 ---
 
@@ -149,9 +150,18 @@ Los ingresos recurrentes usan un modelo de **template + instancias**:
 
 ---
 
+## API pública
+
+- **Auth**: header `Authorization: Bearer ek_...`, nunca por query string. Wrapper `apiKeyHandler` (`lib/api.ts`). Rate limit de 60/min por IP en `/api/v1/*` (`proxy.ts`).
+- **Keys**: varias por usuario (máx. 10), con nombre. Se guarda el SHA-256 y la key en claro se muestra una sola vez. Revocar = borrar.
+- **Alcance**: la key pertenece solo al usuario, no guarda `householdId`. En cada request se usa el household actual del usuario. Sin household, el resumen devuelve todo en `0`.
+- **`GET /api/v1/summary?month=YYYY-MM`**: `ingresos/gastos/cambios/resultado` del mes y `saldo` real por moneda (de `getWalletSummary`), `invoices_pendientes` (`issued | partial | overdue`, y cuántas `vencidas`) y `updated_at` (última carga; editar o borrar no la mueve).
+- **Montos como `number`**: única excepción a la regla de plata. Las cuentas se hacen con `Decimal` y se convierten solo al armar la respuesta (`toApiAmount` en `public-summary.service.ts`).
+
+---
+
 ## Lo que falta implementar ⏳
 
-- API pública para n8n
 - Presupuestos, notificaciones y reportes (ideas a futuro)
 
 ---

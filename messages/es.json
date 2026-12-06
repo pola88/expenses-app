@@ -286,6 +286,34 @@
         "mismatch": "Las contraseñas no coinciden",
         "same": "Tiene que ser distinta de la actual"
       }
+    },
+    "apiLabel": "API",
+    "api": {
+      "title": "API",
+      "description": "Generá una API key para que otra app (como n8n) lea el resumen de tus finanzas. Solo permite leer.",
+      "name": "Nombre",
+      "namePlaceholder": "ej: n8n",
+      "generate": "Generar key",
+      "generating": "Generando...",
+      "createdTitle": "Key “{name}” creada",
+      "createdWarning": "Copiala ahora: no la vas a volver a ver. Si la perdés, revocala y generá otra.",
+      "done": "Listo",
+      "createdAt": "Creada el {date}",
+      "lastUsed": "usada el {date}",
+      "neverUsed": "sin usar",
+      "revoke": "Revocar",
+      "revokeConfirm": "¿Revocar?",
+      "revoked": "API key revocada",
+      "empty": "Todavía no hay API keys.",
+      "emptyDescription": "Generá una con el formulario de arriba.",
+      "loadError": "No se pudieron cargar las API keys.",
+      "loadErrorDescription": "Recargá la página para intentar de nuevo.",
+      "usageTitle": "Cómo usarla",
+      "usageDescription": "Mandá la key en el header Authorization. Acepta ?month=YYYY-MM (por defecto, el mes actual).",
+      "errors": {
+        "required": "Requerido",
+        "tooLong": "Máximo 50 caracteres"
+      }
     }
   },
   "quickAdd": {

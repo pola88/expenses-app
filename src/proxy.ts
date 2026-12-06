@@ -3,18 +3,23 @@ import { NextResponse } from 'next/server';
 import { createRateLimiter } from '@/lib/rate-limit';
 
 const isRateLimited = createRateLimiter(60_000, 10);
+const isPublicApiRateLimited = createRateLimiter(60_000, 60);
 
 const RATE_LIMITED_PATHS = ['/api/auth/register', '/api/auth/signin', '/api/account/password'];
 
 export default auth((req) => {
-  if (RATE_LIMITED_PATHS.includes(req.nextUrl.pathname)) {
-    const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? '127.0.0.1';
-    if (isRateLimited(ip)) {
-      return NextResponse.json(
-        { error: 'Demasiados intentos. Intentá de nuevo en un minuto.' },
-        { status: 429 }
-      );
-    }
+  const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? '127.0.0.1';
+
+  if (RATE_LIMITED_PATHS.includes(req.nextUrl.pathname) && isRateLimited(ip)) {
+    return NextResponse.json(
+      { error: 'Demasiados intentos. Intentá de nuevo en un minuto.' },
+      { status: 429 }
+    );
+  }
+
+  // Public API (API key): own, wider limit
+  if (req.nextUrl.pathname.startsWith('/api/v1/') && isPublicApiRateLimited(ip)) {
+    return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
   }
 
   const isLoggedIn = !!req.auth;

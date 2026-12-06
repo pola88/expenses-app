@@ -86,6 +86,7 @@ model User {
   invoices      Invoice[]
 
   telegramLink TelegramLink?
+  apiKeys      ApiKey[]
 }
 
 enum Currency {
@@ -211,6 +212,25 @@ model TelegramLinkCode {
   userId    String
   expiresAt DateTime
   createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+// ─── Public API ────────────────────────────────────
+
+/// Key for the public API. Belongs to the user only: the data scope is resolved on each request.
+model ApiKey {
+  id         String    @id @default(cuid())
+  name       String
+  /// SHA-256 hex of the full key. The plain key is never stored.
+  keyHash    String    @unique
+  /// First chars of the key, shown in the UI to recognize it.
+  prefix     String
+  lastUsedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }

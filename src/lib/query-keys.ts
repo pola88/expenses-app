@@ -40,3 +40,4 @@ export const issuerKey = ['issuer'] as const;
 
 export const householdKey = ['household'] as const;
 export const telegramLinkKey = ['telegram-link'] as const;
+export const apiKeysKey = ['api-keys'] as const;

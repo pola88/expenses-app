@@ -18,6 +18,7 @@ export function SettingsNav() {
     { href: '/settings/issuer', label: t('issuerLabel') },
     { href: '/settings/household', label: t('householdLabel') },
     { href: '/settings/telegram', label: t('telegramLabel') },
+    { href: '/settings/api', label: t('apiLabel') },
     { href: '/settings/account', label: t('accountLabel') },
   ];
 
