@@ -30,7 +30,10 @@ export const DELETE = (req: Request, { params }: Params) =>
       await categoryRepository.delete(id, householdId);
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2003') {
-        return err('La categoría tiene gastos asociados y no puede eliminarse', 409);
+        return err(
+          'La categoría tiene gastos asociados (tuyos o de otro miembro del hogar) y no puede eliminarse',
+          409
+        );
       }
       throw e;
     }

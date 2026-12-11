@@ -78,7 +78,8 @@
       "expenseRow": "Expenses",
       "exchangeRow": "Exchanges",
       "incomes": "Income ↑",
-      "expenses": "Expenses ↓"
+      "expenses": "Expenses ↓",
+      "settlementRow": "Debts"
     },
     "byCategory": {
       "title": "By category",
@@ -100,7 +101,10 @@
       "sellUsd": "Dollar sale",
       "buyUsd": "Dollar purchase",
       "exchange": "Exchange",
-      "income": "Income"
+      "income": "Income",
+      "shared": "Household",
+      "sharedSettled": "Household · settled",
+      "yourPart": "your part {amount}"
     },
     "pendingRecurring": {
       "title": "Monthly income",
@@ -114,7 +118,8 @@
       "description": "Description",
       "category": "Category",
       "who": "Who"
-    }
+    },
+    "householdMonth": "Shared this month"
   },
   "wallet": {
     "title": "Wallet"
@@ -399,6 +404,25 @@
       "date": "Date",
       "today": "Today, {date}",
       "change": "Change"
+    },
+    "sharing": {
+      "share": "Share with the household",
+      "lockedNote": "Only who added it can change this",
+      "payerNote": {
+        "expense": "You paid it: the others owe you their part.",
+        "income": "You received it: you owe each one their part.",
+        "exchange": "You made it: what you gave and got is split."
+      },
+      "formerMember": "Former member",
+      "percentOf": "{name}'s percent",
+      "mustAddUp": "The split must add up to 100% (now {total}%)",
+      "invalidPercent": "Each percent goes from 0 to 100, with up to 2 decimals",
+      "settled": "Already settled",
+      "settledNote": {
+        "expense": "The others already paid you their part.",
+        "income": "You already paid each one their part.",
+        "exchange": "You already paid each other your parts."
+      }
     }
   },
   "invoices": {
@@ -534,5 +558,32 @@
       "deleteDescription": "The invoice will owe that amount again.",
       "deleteIncome": "Delete the income too"
     }
+  },
+  "scope": {
+    "label": "View",
+    "personal": "Personal",
+    "household": "Household"
+  },
+  "debts": {
+    "title": "Household debts",
+    "allSettled": "You're even: nobody owes anything.",
+    "owesYou": "{name} owes you <b>{amount}</b>",
+    "youOwe": "You owe {name} <b>{amount}</b>",
+    "someone": "Someone",
+    "settle": "Settle",
+    "theyPaidTitle": "{name} paid you",
+    "youPaidTitle": "You paid {name}",
+    "amount": "Amount",
+    "partialNote": "You can settle part of it: the rest stays as a debt.",
+    "date": "Date",
+    "save": "Record payment",
+    "saved": "Payment recorded",
+    "settlementsTitle": "Debt payments this month",
+    "youPaid": "You paid {name}",
+    "theyPaid": "{name} paid you",
+    "linkedNote": "from a settled movement",
+    "deleteTitle": "Delete the payment?",
+    "deleteDescription": "The debt goes back to how it was.",
+    "deleted": "Payment deleted"
   }
 }

@@ -62,6 +62,7 @@ model Household {
   invoices     Invoice[]
 
   telegramLinks TelegramLink[]
+  settlements   Settlement[]
 }
 
 model User {
@@ -87,6 +88,13 @@ model User {
 
   telegramLink TelegramLink?
   apiKeys      ApiKey[]
+
+  expenseShares       ExpenseShare[]
+  incomeShares        IncomeShare[]
+  exchangeShares      ExchangeShare[]
+  settlementsPaid     Settlement[]    @relation("SettlementsPaid")
+  settlementsReceived Settlement[]    @relation("SettlementsReceived")
+  settlementsCreated  Settlement[]    @relation("SettlementsCreated")
 }
 
 enum Currency {
@@ -120,22 +128,30 @@ model Income {
   recurringSourceId String?
   /// Month of the recurring instance ("YYYY-MM"). Together with recurringSourceId it prevents duplicates.
   recurringPeriod   String?
+  /// Shared and already settled: its shares came with their settlements.
+  settled           Boolean  @default(false)
   createdAt         DateTime @default(now())
 
-  householdId String
-  household   Household @relation(fields: [householdId], references: [id])
+  /// Null = personal (only `userId` sees it). Set = shared with the household and split in shares.
+  householdId String?
+  household   Household? @relation(fields: [householdId], references: [id])
+  /// Who loaded it. For a shared movement, also who paid (expense) or received (income) it.
   userId      String
-  user        User      @relation(fields: [userId], references: [id])
+  user        User       @relation(fields: [userId], references: [id])
 
   recurringSource    Income?  @relation("RecurringInstances", fields: [recurringSourceId], references: [id], onDelete: SetNull)
   recurringInstances Income[] @relation("RecurringInstances")
 
   invoicePayment InvoicePayment?
+  shares         IncomeShare[]
+  settlements    Settlement[]
 
   @@unique([recurringSourceId, recurringPeriod])
   @@index([householdId, date])
   @@index([householdId, isRecurring])
   @@index([recurringSourceId])
+  @@index([userId, date])
+  @@index([userId, isRecurring])
 }
 
 model Expense {
@@ -150,22 +166,31 @@ model Expense {
   recurringSourceId String?
   /// Month of the recurring instance ("YYYY-MM"). Together with recurringSourceId it prevents duplicates.
   recurringPeriod   String?
+  /// Shared and already settled: its shares came with their settlements.
+  settled           Boolean  @default(false)
   createdAt         DateTime @default(now())
 
-  householdId String
-  household   Household @relation(fields: [householdId], references: [id])
+  /// Null = personal (only `userId` sees it). Set = shared with the household and split in shares.
+  householdId String?
+  household   Household? @relation(fields: [householdId], references: [id])
+  /// Who loaded it. For a shared movement, also who paid (expense) or received (income) it.
   userId      String
-  user        User      @relation(fields: [userId], references: [id])
+  user        User       @relation(fields: [userId], references: [id])
   categoryId  String
-  category    Category  @relation(fields: [categoryId], references: [id])
+  category    Category   @relation(fields: [categoryId], references: [id])
 
   recurringSource    Expense?  @relation("RecurringExpenseInstances", fields: [recurringSourceId], references: [id], onDelete: SetNull)
   recurringInstances Expense[] @relation("RecurringExpenseInstances")
+
+  shares      ExpenseShare[]
+  settlements Settlement[]
 
   @@unique([recurringSourceId, recurringPeriod])
   @@index([householdId, date])
   @@index([householdId, isRecurring])
   @@index([recurringSourceId])
+  @@index([userId, date])
+  @@index([userId, isRecurring])
 }
 
 model CurrencyExchange {
@@ -178,14 +203,104 @@ model CurrencyExchange {
   commissionType  String   @default("pct")
   commissionValue Decimal  @default(0) @db.Decimal(18, 4)
   date            DateTime
+  /// Shared and already settled: its shares came with their settlements.
+  settled         Boolean  @default(false)
   createdAt       DateTime @default(now())
+
+  /// Null = personal (only `userId` sees it). Set = shared with the household and split in shares.
+  householdId String?
+  household   Household? @relation(fields: [householdId], references: [id])
+  /// Who loaded it. For a shared movement, also who paid (expense) or received (income) it.
+  userId      String
+  user        User       @relation(fields: [userId], references: [id])
+
+  shares      ExchangeShare[]
+  settlements Settlement[]
+
+  @@index([householdId, date])
+  @@index([userId, date])
+}
+
+// ─── Shared movements ──────────────────────────────
+
+/// Part of a shared expense that belongs to one member. Fixed when saved.
+model ExpenseShare {
+  /// Kept to edit the split in the UI.
+  percent Decimal @db.Decimal(5, 2)
+  /// Member's part of the amount. The last member takes the rounding remainder.
+  amount  Decimal @db.Decimal(18, 2)
+
+  expenseId String
+  expense   Expense @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User    @relation(fields: [userId], references: [id])
+
+  @@id([expenseId, userId])
+  @@index([userId])
+}
+
+/// Part of a shared income that belongs to one member. Fixed when saved.
+model IncomeShare {
+  percent Decimal @db.Decimal(5, 2)
+  amount  Decimal @db.Decimal(18, 2)
+
+  incomeId String
+  income   Income @relation(fields: [incomeId], references: [id], onDelete: Cascade)
+  userId   String
+  user     User   @relation(fields: [userId], references: [id])
+
+  @@id([incomeId, userId])
+  @@index([userId])
+}
+
+/// Part of a shared exchange that belongs to one member, on both sides. Fixed when saved.
+model ExchangeShare {
+  percent    Decimal @db.Decimal(5, 2)
+  fromAmount Decimal @db.Decimal(18, 2)
+  toAmount   Decimal @db.Decimal(18, 2)
+
+  exchangeId String
+  exchange   CurrencyExchange @relation(fields: [exchangeId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User             @relation(fields: [userId], references: [id])
+
+  @@id([exchangeId, userId])
+  @@index([userId])
+}
+
+/// Money paid by one member to another to settle a debt. Moves both personal balances.
+/// When it comes from a movement loaded as settled, it points to it and is deleted with it.
+model Settlement {
+  id        String   @id @default(cuid())
+  amount    Decimal  @db.Decimal(18, 2)
+  currency  Currency
+  date      DateTime
+  createdAt DateTime @default(now())
 
   householdId String
   household   Household @relation(fields: [householdId], references: [id])
-  userId      String
-  user        User      @relation(fields: [userId], references: [id])
+  /// Who pays.
+  fromUserId  String
+  fromUser    User      @relation("SettlementsPaid", fields: [fromUserId], references: [id])
+  /// Who receives.
+  toUserId    String
+  toUser      User      @relation("SettlementsReceived", fields: [toUserId], references: [id])
+  createdById String
+  createdBy   User      @relation("SettlementsCreated", fields: [createdById], references: [id])
+
+  expenseId  String?
+  expense    Expense?          @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  incomeId   String?
+  income     Income?           @relation(fields: [incomeId], references: [id], onDelete: Cascade)
+  exchangeId String?
+  exchange   CurrencyExchange? @relation(fields: [exchangeId], references: [id], onDelete: Cascade)
 
   @@index([householdId, date])
+  @@index([fromUserId])
+  @@index([toUserId])
+  @@index([expenseId])
+  @@index([incomeId])
+  @@index([exchangeId])
 }
 
 // ─── Telegram bot ──────────────────────────────────

@@ -1,16 +1,36 @@
 import { TelegramLink } from '@prisma/client';
-import { getWalletSummary, getCategoryBreakdown } from '@/services/wallet.service';
+import {
+  getWalletSummary,
+  getCategoryBreakdown,
+  type WalletSummary,
+} from '@/services/wallet.service';
 import { formatMoney } from '@/lib/money';
 import { ensureRecurringSynced } from '@/services/recurring.service';
 import { sendMessage } from '../client';
+import { linkCtx } from '../sharing';
+
+type Pair = { ARS: string; USD: string };
+const both = (pair: Pair) => `${formatMoney(pair.ARS, 'ARS')} · ${formatMoney(pair.USD, 'USD')}`;
+
+function monthLines(month: WalletSummary['month'], withSettlements: boolean) {
+  return [
+    `Ingresos: ${both(month.incomes)}`,
+    `Gastos: ${both(month.expenses)}`,
+    `Cambios: ${both(month.exchanges)}`,
+    ...(withSettlements ? [`Deudas: ${both(month.settlements)}`] : []),
+    `Resultado: ${both(month.net)}`,
+  ];
+}
 
 export async function handleResumen(link: TelegramLink) {
+  const ctx = linkCtx(link);
   const now = new Date();
-  // The breakdown runs in parallel with the summary, so we sync first so both see the same data.
-  await ensureRecurringSynced(link.householdId);
-  const [summary, breakdown] = await Promise.all([
-    getWalletSummary(link.householdId, now),
-    getCategoryBreakdown(link.householdId, now),
+  // The queries run in parallel, so we sync first so all of them see the same data.
+  await ensureRecurringSynced(ctx);
+  const [personal, household, breakdown] = await Promise.all([
+    getWalletSummary('personal', ctx, now),
+    getWalletSummary('household', ctx, now),
+    getCategoryBreakdown('personal', ctx, now),
   ]);
 
   const monthLabel = now.toLocaleDateString('es-AR', {
@@ -22,10 +42,8 @@ export async function handleResumen(link: TelegramLink) {
   const lines = [
     `📊 Resumen de ${monthLabel}`,
     '',
-    `Ingresos: ${formatMoney(summary.month.incomes.ARS, 'ARS')} · ${formatMoney(summary.month.incomes.USD, 'USD')}`,
-    `Gastos: ${formatMoney(summary.month.expenses.ARS, 'ARS')} · ${formatMoney(summary.month.expenses.USD, 'USD')}`,
-    `Cambios: ${formatMoney(summary.month.exchanges.ARS, 'ARS')} · ${formatMoney(summary.month.exchanges.USD, 'USD')}`,
-    `Resultado: ${formatMoney(summary.month.net.ARS, 'ARS')} · ${formatMoney(summary.month.net.USD, 'USD')}`,
+    '👤 Personal',
+    ...monthLines(personal.month, true),
   ];
 
   const withSpend = breakdown.filter((c) => c.ARS !== '0.00' || c.USD !== '0.00');
@@ -39,10 +57,9 @@ export async function handleResumen(link: TelegramLink) {
     }
   }
 
-  lines.push(
-    '',
-    `Saldo total: ${formatMoney(summary.balance.ARS, 'ARS')} · ${formatMoney(summary.balance.USD, 'USD')}`
-  );
+  lines.push('', '🏠 Hogar', ...monthLines(household.month, false));
+
+  if (personal.balance) lines.push('', `Saldo: ${both(personal.balance)}`);
 
   await sendMessage(link.telegramChatId, lines.join('\n'));
 }

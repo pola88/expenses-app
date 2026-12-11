@@ -12,22 +12,26 @@ import { CurrencySwitch } from '@/components/dashboard/currency-switch';
 import { CurrencyProvider } from '@/components/currency-provider';
 import { PageContainer } from '@/components/page-header';
 import { AddButton } from '@/components/dashboard/add-button';
+import { DebtsCard } from '@/components/dashboard/debts-card';
+import { ScopeSwitch } from '@/components/scope-switch';
+import { parseScope } from '@/lib/scope';
 
-type Props = { searchParams: Promise<{ month?: string }> };
+type Props = { searchParams: Promise<{ month?: string; scope?: string }> };
 
 export default async function DashboardPage({ searchParams }: Props) {
   const session = await requireHousehold();
-  const householdId = session.user.householdId;
+  const ctx = { userId: session.user.id, householdId: session.user.householdId };
   const t = await getTranslations('dashboard');
 
-  const { month: monthParam } = await searchParams;
+  const { month: monthParam, scope: scopeParam } = await searchParams;
   const selectedMonth = parseMonthParam(monthParam);
+  const scope = parseScope(scopeParam ?? null);
 
   const { from, to } = monthBounds(selectedMonth);
 
   const [summary, movements] = await Promise.all([
-    getWalletSummary(householdId, selectedMonth),
-    getRecentMovements(householdId, 10, { from, to }),
+    getWalletSummary(scope, ctx, selectedMonth),
+    getRecentMovements(scope, ctx, 10, { from, to }),
   ]);
 
   return (
@@ -38,10 +42,15 @@ export default async function DashboardPage({ searchParams }: Props) {
         </Suspense>
         <AddButton />
       </section>
+      <Suspense>
+        <ScopeSwitch />
+      </Suspense>
       <section className="flex flex-col divide-y rounded-xl border bg-card lg:flex-row lg:divide-x lg:divide-y-0">
-        <BalanceCard currency="USD" householdId={householdId} initialData={summary} />
-        <BalanceCard currency="ARS" householdId={householdId} initialData={summary} />
+        <BalanceCard currency="USD" scope={scope} initialData={summary} />
+        <BalanceCard currency="ARS" scope={scope} initialData={summary} />
       </section>
+
+      {scope === 'personal' && <DebtsCard />}
 
       <section>
         <CurrencyProvider>

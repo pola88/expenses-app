@@ -11,11 +11,14 @@ import { ExpenseForm } from './expense-form';
 import { IncomeForm } from './income-form';
 import { ExchangeForm } from './exchange-form';
 import { useQuickAdd } from './quick-add-provider';
+import { useScope } from '@/lib/hooks/useScope';
 
 function QuickAddTabs({ onSuccess }: { onSuccess: (label: string) => void }) {
   const t = useTranslations('quickAdd');
   const { options } = useQuickAdd();
   const [type, setType] = useState<MovementType>(options.type);
+  // From the household view, new movements start as shared
+  const defaultShared = useScope().scope === 'household';
 
   const tabs: { value: MovementType; label: string }[] = [
     { value: 'expense', label: t('expenseTab') },
@@ -29,16 +32,23 @@ function QuickAddTabs({ onSuccess }: { onSuccess: (label: string) => void }) {
       {type === 'expense' && (
         <ExpenseForm
           defaultRecurring={options.recurring}
+          defaultShared={defaultShared}
           onSuccess={() => onSuccess(t('expenseSaved'))}
         />
       )}
       {type === 'income' && (
         <IncomeForm
           defaultRecurring={options.recurring}
+          defaultShared={defaultShared}
           onSuccess={() => onSuccess(t('incomeSaved'))}
         />
       )}
-      {type === 'exchange' && <ExchangeForm onSuccess={() => onSuccess(t('exchangeSaved'))} />}
+      {type === 'exchange' && (
+        <ExchangeForm
+          defaultShared={defaultShared}
+          onSuccess={() => onSuccess(t('exchangeSaved'))}
+        />
+      )}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { sharingFields } from './sharing.dto';
 
 const amountString = z.string().regex(/^\d+(\.\d{1,4})?$/, 'Monto inválido');
 const commissionValueString = z
@@ -18,6 +19,7 @@ export const createExchangeSchema = z
     commissionType: z.enum(['pct', 'fixed']).default('pct'),
     commissionValue: commissionValueString,
     date: z.coerce.date(),
+    ...sharingFields,
   })
   .refine((data) => data.fromCurrency !== data.toCurrency, {
     message: 'Las monedas deben ser distintas',

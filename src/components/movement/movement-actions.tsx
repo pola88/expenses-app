@@ -18,10 +18,13 @@ import { IncomeForm } from '@/components/quick-add/income-form';
 import type { Movement } from '@/types/movement';
 import { useDeleteMovement } from '@/actions/movements';
 import { toDateInput } from '@/lib/date';
+import { sharingOf } from '@/lib/split';
+import { useCurrentUser } from '@/components/current-user-provider';
 
 type Props = { movement: Movement };
 
 function EditContent({ movement, onSuccess }: { movement: Movement; onSuccess: () => void }) {
+  const scopeLocked = movement.user.id !== useCurrentUser().id;
   if (movement.type === 'expense') {
     return (
       <ExpenseForm
@@ -33,7 +36,9 @@ function EditContent({ movement, onSuccess }: { movement: Movement; onSuccess: (
           date: toDateInput(movement.date),
           categoryId: movement.category.id,
           isRecurring: movement.isRecurring,
+          ...sharingOf(movement),
         }}
+        scopeLocked={scopeLocked}
         onSuccess={onSuccess}
       />
     );
@@ -48,7 +53,9 @@ function EditContent({ movement, onSuccess }: { movement: Movement; onSuccess: (
           description: movement.description,
           date: toDateInput(movement.date),
           isRecurring: movement.isRecurring,
+          ...sharingOf(movement),
         }}
+        scopeLocked={scopeLocked}
         onSuccess={onSuccess}
       />
     );

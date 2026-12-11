@@ -14,10 +14,17 @@ import { todayInput } from '@/lib/date';
 import { computeExchange } from '@/lib/exchange';
 import { AmountField } from './amount-field';
 import { ExchangePreview } from './exchange-preview';
+import { SharingFields } from './sharing-fields';
 
 type ExchangeFormValues = Omit<CreateExchangeInput, 'date'> & { date: string };
 
-export function ExchangeForm({ onSuccess }: { onSuccess: () => void }) {
+type Props = {
+  onSuccess: () => void;
+  /** Starts as shared, e.g. when opened from the household view. */
+  defaultShared?: boolean;
+};
+
+export function ExchangeForm({ onSuccess, defaultShared = false }: Props) {
   const t = useTranslations('quickAdd.exchange');
   const tCommon = useTranslations('common');
 
@@ -35,19 +42,33 @@ export function ExchangeForm({ onSuccess }: { onSuccess: () => void }) {
       commissionType: 'pct',
       commissionValue: '0',
       date: todayInput(),
+      shared: defaultShared,
+      settled: false,
     },
   });
   const save = useSaveMovement<ExchangeFormValues>('exchange', { onSuccess });
 
-  const [fromCurrency, toCurrency, fromAmount, exchangeRate, commissionType, commissionValue] =
-    watch([
-      'fromCurrency',
-      'toCurrency',
-      'fromAmount',
-      'exchangeRate',
-      'commissionType',
-      'commissionValue',
-    ]);
+  const [
+    fromCurrency,
+    toCurrency,
+    fromAmount,
+    exchangeRate,
+    commissionType,
+    commissionValue,
+    shared,
+    split,
+    settled,
+  ] = watch([
+    'fromCurrency',
+    'toCurrency',
+    'fromAmount',
+    'exchangeRate',
+    'commissionType',
+    'commissionValue',
+    'shared',
+    'split',
+    'settled',
+  ]);
 
   const preview = computeExchange({
     fromCurrency,
@@ -136,6 +157,17 @@ export function ExchangeForm({ onSuccess }: { onSuccess: () => void }) {
       <Field label={t('date')} htmlFor="date">
         <Input {...register('date')} id="date" type="date" required />
       </Field>
+      <SharingFields
+        kind="exchange"
+        amount={fromAmount}
+        currency={fromCurrency}
+        value={{ shared, split, settled }}
+        onChange={(v) => {
+          setValue('shared', v.shared);
+          setValue('split', v.split);
+          setValue('settled', v.settled);
+        }}
+      />
       <Button type="submit" size="xl" disabled={save.isPending || preview.receives.isZero()}>
         {save.isPending ? tCommon('saving') : t('saveButton')}
       </Button>

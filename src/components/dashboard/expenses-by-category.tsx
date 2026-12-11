@@ -9,6 +9,8 @@ import { formatAmount } from '@/lib/money';
 import { Skeleton } from '@/components/ui/skeleton';
 import { apiFetch } from '@/lib/fetch';
 import { useCurrency } from '@/components/currency-provider';
+import { useScope } from '@/lib/hooks/useScope';
+import { statsKeys } from '@/lib/query-keys';
 
 type CategoryStat = {
   id: string;
@@ -44,11 +46,13 @@ export function ExpensesByCategory() {
   const searchParams = useSearchParams();
   const month = searchParams.get('month') ?? undefined;
 
+  const { scope } = useScope();
+
   const { data = [], isLoading } = useQuery<CategoryStat[]>({
-    queryKey: ['stats', 'categories', month],
+    queryKey: statsKeys.categories(scope, month),
     queryFn: () => {
-      const url = month ? `/api/stats/categories?month=${month}` : '/api/stats/categories';
-      return apiFetch<CategoryStat[]>(url);
+      const params = new URLSearchParams({ scope, ...(month && { month }) });
+      return apiFetch<CategoryStat[]>(`/api/stats/categories?${params}`);
     },
   });
 

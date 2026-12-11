@@ -12,6 +12,7 @@ import { dayOfMonth, todayInput } from '@/lib/date';
 import { AmountField } from './amount-field';
 import { CategoryPicker } from './category-picker';
 import { RecurrenceFields } from './recurrence-fields';
+import { SharingFields } from './sharing-fields';
 
 export type ExpenseFormValues = Omit<CreateExpenseInput, 'date'> & { date: string };
 
@@ -20,9 +21,20 @@ type Props = {
   editId?: string;
   initialValues?: ExpenseFormValues;
   defaultRecurring?: boolean;
+  /** Starts as shared, e.g. when opened from the household view. */
+  defaultShared?: boolean;
+  /** Only who loaded it can change whether it is shared. */
+  scopeLocked?: boolean;
 };
 
-export function ExpenseForm({ onSuccess, editId, initialValues, defaultRecurring = false }: Props) {
+export function ExpenseForm({
+  onSuccess,
+  editId,
+  initialValues,
+  defaultRecurring = false,
+  defaultShared = false,
+  scopeLocked,
+}: Props) {
   const t = useTranslations('quickAdd.expense');
   const tCommon = useTranslations('common');
 
@@ -39,16 +51,23 @@ export function ExpenseForm({ onSuccess, editId, initialValues, defaultRecurring
       isRecurring: defaultRecurring,
       recurringDay: defaultRecurring ? dayOfMonth(todayInput()) : undefined,
       date: todayInput(),
+      shared: defaultShared,
+      settled: false,
     },
   });
   const save = useSaveMovement<ExpenseFormValues>('expense', { editId, onSuccess });
-  const [currency, categoryId, date, isRecurring, recurringDay] = watch([
-    'currency',
-    'categoryId',
-    'date',
-    'isRecurring',
-    'recurringDay',
-  ]);
+  const [currency, categoryId, date, isRecurring, recurringDay, amount, shared, split, settled] =
+    watch([
+      'currency',
+      'categoryId',
+      'date',
+      'isRecurring',
+      'recurringDay',
+      'amount',
+      'shared',
+      'split',
+      'settled',
+    ]);
 
   return (
     <form onSubmit={handleSubmit((d) => save.mutate(d))} className="flex flex-col gap-4">
@@ -88,6 +107,18 @@ export function ExpenseForm({ onSuccess, editId, initialValues, defaultRecurring
         }}
         error={errors.recurringDay?.message}
         startOpen={!!editId || defaultRecurring}
+      />
+      <SharingFields
+        kind="expense"
+        amount={amount}
+        currency={currency}
+        value={{ shared, split, settled }}
+        onChange={(v) => {
+          setValue('shared', v.shared);
+          setValue('split', v.split);
+          setValue('settled', v.settled);
+        }}
+        scopeLocked={scopeLocked}
       />
       <Button type="submit" size="xl" disabled={save.isPending}>
         {save.isPending ? tCommon('saving') : editId ? t('saveChanges') : t('saveButton')}

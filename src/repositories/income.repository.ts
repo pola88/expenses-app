@@ -1,41 +1,63 @@
+import { Prisma } from '@prisma/client';
+import type { Currency } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
-import { Currency } from '@prisma/client';
 import { recurringPeriod } from '@/lib/recurring';
+import type { ShareAmount } from '@/lib/split';
 
-const USER_SELECT = { select: { id: true, name: true } };
+type Db = Prisma.TransactionClient;
+
+const INCLUDE = {
+  user: { select: { id: true, name: true } },
+  shares: { select: { userId: true, percent: true, amount: true } },
+} satisfies Prisma.IncomeInclude;
+
+export type IncomeRecord = Prisma.IncomeGetPayload<{ include: typeof INCLUDE }>;
+
+type IncomeData = {
+  amount: string;
+  currency: Currency;
+  description: string;
+  date: Date;
+  householdId: string | null;
+  userId: string;
+  settled: boolean;
+};
 
 export const incomeRepository = {
-  findByHousehold(householdId: string, filters: { from?: Date; to?: Date } = {}) {
+  transaction<T>(fn: (db: Db) => Promise<T>) {
+    return prisma.$transaction(fn);
+  },
+
+  /** Actual incomes (templates excluded) matching `where` (a scope from `lib/scope`). */
+  findMany(where: Prisma.IncomeWhereInput, filters: { from?: Date; to?: Date } = {}) {
     return prisma.income.findMany({
       where: {
-        householdId,
-        isRecurring: false, // templates excluded — only actual entries
-        ...(filters.from || filters.to
-          ? {
-              date: {
-                ...(filters.from && { gte: filters.from }),
-                ...(filters.to && { lte: filters.to }),
-              },
-            }
-          : {}),
+        ...where,
+        isRecurring: false,
+        ...((filters.from || filters.to) && {
+          date: {
+            ...(filters.from && { gte: filters.from }),
+            ...(filters.to && { lte: filters.to }),
+          },
+        }),
       },
-      include: { user: USER_SELECT },
+      include: INCLUDE,
       orderBy: { date: 'desc' },
     });
   },
 
-  findActiveTemplates(householdId: string) {
+  findActiveTemplates(where: Prisma.IncomeWhereInput) {
     return prisma.income.findMany({
-      where: { householdId, isRecurring: true, recurringActive: true },
-      include: { user: USER_SELECT },
+      where: { ...where, isRecurring: true, recurringActive: true },
+      include: INCLUDE,
       orderBy: { description: 'asc' },
     });
   },
 
-  findAllTemplates(householdId: string) {
+  findAllTemplates(where: Prisma.IncomeWhereInput) {
     return prisma.income.findMany({
-      where: { householdId, isRecurring: true },
-      include: { user: USER_SELECT },
+      where: { ...where, isRecurring: true },
+      include: INCLUDE,
       orderBy: { recurringActive: 'desc' },
     });
   },
@@ -52,46 +74,43 @@ export const incomeRepository = {
     });
   },
 
-  /** Creates recurring instances; existing ones (same source + period) are skipped. */
+  /** Creates recurring instances; existing ones (same source + period) are skipped. Returns the new ones. */
   createRecurringInstances(
-    data: {
-      amount: string;
-      currency: Currency;
-      description: string;
-      date: Date;
-      householdId: string;
-      userId: string;
-      recurringSourceId: string;
-      recurringPeriod: string;
-    }[]
+    data: (IncomeData & { recurringSourceId: string; recurringPeriod: string })[],
+    db: Db
   ) {
-    return prisma.income.createMany({ data, skipDuplicates: true });
+    return db.income.createManyAndReturn({ data, skipDuplicates: true });
   },
 
-  findById(id: string, householdId: string) {
-    return prisma.income.findFirst({
-      where: { id, householdId },
-      include: { user: USER_SELECT },
+  /** Shares of shared incomes of the household where the user owes or is owed. */
+  findSharesForDebts(householdId: string, userId: string) {
+    return prisma.incomeShare.findMany({
+      where: {
+        income: { householdId, isRecurring: false },
+        OR: [{ userId }, { income: { userId } }],
+      },
+      select: {
+        userId: true,
+        amount: true,
+        income: { select: { userId: true, currency: true } },
+      },
     });
   },
 
-  create(data: {
-    amount: string;
-    currency: Currency;
-    description: string;
-    date: Date;
-    isRecurring: boolean;
-    recurringDay?: number;
-    householdId: string;
-    userId: string;
-    recurringSourceId?: string;
-  }) {
-    return prisma.income.create({ data });
+  findById(id: string, where: Prisma.IncomeWhereInput) {
+    return prisma.income.findFirst({ where: { ...where, id }, include: INCLUDE });
+  },
+
+  create(
+    data: IncomeData & { isRecurring: boolean; recurringDay?: number; recurringSourceId?: string },
+    db: Db
+  ) {
+    return db.income.create({ data });
   },
 
   update(
     id: string,
-    householdId: string,
+    where: Prisma.IncomeWhereInput,
     data: Partial<{
       amount: string;
       currency: Currency;
@@ -100,12 +119,25 @@ export const incomeRepository = {
       isRecurring: boolean;
       recurringDay: number | null;
       recurringActive: boolean;
-    }>
+      householdId: string | null;
+      settled: boolean;
+    }>,
+    db: Db
   ) {
-    return prisma.income.update({ where: { id, householdId }, data });
+    return db.income.update({ where: { ...where, id }, data });
   },
 
-  delete(id: string, householdId: string) {
-    return prisma.income.delete({ where: { id, householdId } });
+  /** Replaces the split. Empty for a personal income. */
+  async replaceShares(incomeId: string, shares: ShareAmount[], db: Db) {
+    await db.incomeShare.deleteMany({ where: { incomeId } });
+    if (shares.length > 0) {
+      await db.incomeShare.createMany({
+        data: shares.map(({ userId, percent, amount }) => ({ incomeId, userId, percent, amount })),
+      });
+    }
+  },
+
+  delete(id: string, where: Prisma.IncomeWhereInput) {
+    return prisma.income.delete({ where: { ...where, id } });
   },
 };

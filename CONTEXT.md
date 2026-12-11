@@ -14,7 +14,7 @@ App de finanzas personales compartida para manejar gastos, ingresos y cambios de
 - Monedas: ARS y USD. Siempre separadas, nunca consolidadas en una sola
 - Tipo de cambio: **manual** al registrar cada operación
 - Wallet: **calculada** desde cero (suma de movimientos), nunca persistida
-- Usuarios: **compartido** via Household. Todo movimiento pertenece al household y guarda el userId de quien lo cargó
+- Usuarios: agrupados en un Household. Cada movimiento es **personal** (solo lo ve quien lo cargó) o **compartido** con el household y repartido entre los miembros. Ver "Movimientos personales y compartidos"
 - Categorías: por household, no globales
 
 ### Tech stack
@@ -120,8 +120,24 @@ src/
 31. **Bot de Telegram** — vinculación en /settings/telegram y comandos en `lib/telegram/commands`
 32. **Facturas** — /invoices, con clientes, ítems y datos del emisor en /settings. PDF en inglés (`lib/pdf/invoice-document.tsx`). Ver "Modelo de facturas"
 33. **API pública** — `GET /api/v1/summary` con API key, keys en /settings/api. Ver "API pública"
+34. **Personal / compartido** — gastos, ingresos y cambios personales o compartidos con reparto, deudas entre miembros y "Saldar deuda". Selector Personal / Hogar en dashboard, /transactions y /exchanges. Ver "Movimientos personales y compartidos"
 
 ---
+
+## Movimientos personales y compartidos
+
+- **Personal**: `householdId: null`. Solo lo ve quien lo cargó (`userId`).
+- **Compartido**: `householdId` de la sesión. Lo ven todos los miembros. Quien lo cargó es **quien lo pagó o lo cobró**.
+- **Por defecto** todo es personal (web y Telegram). En Telegram, `#hogar` lo carga compartido. Desde la vista Hogar, el form arranca en compartido.
+- **Reparto**: `ExpenseShare` / `IncomeShare` / `ExchangeShare`, una fila por miembro con `percent` y su parte del monto (`ExchangeShare`: de lo que se dio y de lo que se recibió). Por defecto partes iguales; se ajusta por movimiento. Queda fijo: cambiarlo en uno no toca los otros. Suma 100 y todos son miembros actuales (`lib/split.ts`). El último se lleva el resto del redondeo.
+- **Vistas** (`lib/scope.ts`): Personal = `{ userId }` (todo lo que cargué, personal o compartido, por el monto completo). Hogar = `{ householdId }`. Acceso para leer/editar/borrar = `accessWhere(ctx)`: lo compartido del household o lo personal propio. Un filtro de household nunca usa `null` (traería lo personal).
+- **Saldo personal = la plata real**: movimientos que cargó el usuario + saldos de deuda recibidos − pagados. Hogar no tiene saldo, solo totales del mes.
+- **Deudas** (`lib/debt.ts`, `services/debt.service.ts`): se calculan del reparto y de los `Settlement`, por moneda y por par de miembros. Nunca se guardan. Gasto: cada uno le debe su parte a quien pagó. Ingreso: quien cobró le debe su parte a cada uno. Cambio: las dos cosas, en cada moneda.
+- **Saldar deuda**: `Settlement` (`from` paga a `to`). Lo carga cualquiera de las dos partes; sin PATCH. Mueve los dos saldos.
+- **Cargado ya saldado** (`settled`): al guardar un compartido se crean sus `Settlement` (con `expenseId` / `incomeId` / `exchangeId`, `onDelete: Cascade`). Se rehacen al editar y se borran con el movimiento; no se borran solos.
+- **Permisos**: lo compartido lo edita cualquier miembro (también el reparto). Pasarlo de compartido a personal o al revés, solo quien lo cargó.
+- **Recurrentes**: la instancia hereda scope, `userId`, `settled` y reparto del template. `ensureRecurringSynced(ctx)` sincroniza los templates del household y los personales del usuario.
+- **Migración**: `npm run db:push` y después `prisma/scripts/personal-movements.sql` (todo lo anterior pasa a personal; guarda los valores viejos en `_legacy_movement_household`).
 
 ## Modelo de ingresos recurrentes
 
@@ -154,8 +170,8 @@ Los ingresos recurrentes usan un modelo de **template + instancias**:
 
 - **Auth**: header `Authorization: Bearer ek_...`, nunca por query string. Wrapper `apiKeyHandler` (`lib/api.ts`). Rate limit de 60/min por IP en `/api/v1/*` (`proxy.ts`).
 - **Keys**: varias por usuario (máx. 10), con nombre. Se guarda el SHA-256 y la key en claro se muestra una sola vez. Revocar = borrar.
-- **Alcance**: la key pertenece solo al usuario, no guarda `householdId`. En cada request se usa el household actual del usuario. Sin household, el resumen devuelve todo en `0`.
-- **`GET /api/v1/summary?month=YYYY-MM`**: `ingresos/gastos/cambios/resultado` del mes y `saldo` real por moneda (de `getWalletSummary`), `invoices_pendientes` (`issued | partial | overdue`, y cuántas `vencidas`) y `updated_at` (última carga; editar o borrar no la mueve).
+- **Alcance**: la key pertenece solo al usuario, no guarda `householdId`. El resumen es **solo la vista personal** del dueño (su plata real). Funciona sin household; las facturas sí necesitan uno.
+- **`GET /api/v1/summary?month=YYYY-MM`**: `ingresos/gastos/cambios/deudas/resultado` del mes y `saldo` real por moneda (de `getWalletSummary('personal', …)`), `invoices_pendientes` de las facturas que emitió el usuario (`issued | partial | overdue`, y cuántas `vencidas`) y `updated_at` (última carga suya; editar o borrar no la mueve).
 - **Montos como `number`**: única excepción a la regla de plata. Las cuentas se hacen con `Decimal` y se convierten solo al armar la respuesta (`toApiAmount` en `public-summary.service.ts`).
 
 ---
@@ -163,6 +179,9 @@ Los ingresos recurrentes usan un modelo de **template + instancias**:
 ## Lo que falta implementar ⏳
 
 - Presupuestos, notificaciones y reportes (ideas a futuro)
+- Scope por API key (`personal | household`, elegido al crearla) y deudas en la API pública
+- Campo "Pagó" en el form (hoy quien carga un compartido es quien pagó)
+- Marcar varios movimientos viejos como compartidos de una vez
 
 ---
 
@@ -179,12 +198,14 @@ AUTH_URL="http://localhost:3000"
 ## Reglas críticas del proyecto
 
 - **Nunca usar `number` para montos** — siempre `Decimal` (Prisma) o `decimal.js` (servicios)
-- **`householdId` siempre de la sesión** — nunca del body del request
+- **`householdId` siempre de la sesión** — nunca del body del request. El body solo dice `shared` (y `split` / `settled`)
+- **Personal = `householdId` null + `userId`** — lo compartido lleva reparto que suma 100. Las queries usan `scopeWhere` / `accessWhere` (`lib/scope.ts`)
+- **Saldo y deudas en un solo lugar** — `computeBalance` (`wallet.service.ts`) y `getDebts` (`debt.service.ts`). Dashboard, Telegram y API los usan, nunca calculan por su cuenta
 - **Wallet siempre calculada** — nunca persistir un "saldo actual"
 - **Exchanges no tienen PATCH** — se borran y recargan (trazabilidad)
 - **DELETE de categoría** — bloquear si tiene gastos asociados (FK error de Prisma)
 - **`apiHandler` wrapper** — todas las API routes lo usan, nunca manejar auth/errors inline
-- **Ownership check en services** — `getById(id, householdId)` antes de cualquier update/delete
+- **Ownership check en services** — `getById(id, ctx)` (con `accessWhere`) antes de cualquier update/delete
 
 ## Forma de trabajo
 

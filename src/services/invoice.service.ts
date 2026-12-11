@@ -1,4 +1,5 @@
 import Decimal from 'decimal.js';
+import { accessWhere, type HouseholdCtx } from '@/lib/scope';
 import { Prisma } from '@prisma/client';
 import { invoiceRepository, type InvoiceRecord } from '@/repositories/invoice.repository';
 import { clientService } from '@/services/client.service';
@@ -279,12 +280,13 @@ export const invoiceService = {
     }
   },
 
-  async listLinkableIncomes(id: string, householdId: string) {
-    const { currency } = await this.getById(id, householdId);
-    return invoiceRepository.findLinkableIncomes(householdId, currency);
+  async listLinkableIncomes(id: string, ctx: HouseholdCtx) {
+    const { currency } = await this.getById(id, ctx.householdId);
+    return invoiceRepository.findLinkableIncomes(accessWhere(ctx), currency);
   },
 
-  async addPayment(id: string, input: CreatePaymentInput, householdId: string, userId: string) {
+  async addPayment(id: string, input: CreatePaymentInput, ctx: HouseholdCtx) {
+    const { householdId } = ctx;
     try {
       return await withLock(id, householdId, async (db, record) => {
         if (record.status !== 'ISSUED') throw new ConflictError('La factura no está emitida');
@@ -302,15 +304,14 @@ export const invoiceService = {
               currency: record.currency,
               description: `${record.number} · ${client.name}`,
               date: input.date,
-              householdId,
-              userId,
+              userId: record.userId,
             },
             db
           );
           incomeId = income.id;
         } else if (input.incomeMode === 'link') {
           const [income] = await invoiceRepository.findLinkableIncomes(
-            householdId,
+            accessWhere(ctx),
             record.currency,
             db,
             input.incomeId
@@ -343,7 +344,7 @@ export const invoiceService = {
       if (!payment) throw new NotFoundError('Pago no encontrado');
       await invoiceRepository.deletePayment(paymentId, id, db);
       if (deleteIncome && payment.incomeCreated && payment.incomeId) {
-        await invoiceRepository.deleteIncome(payment.incomeId, householdId, db);
+        await invoiceRepository.deleteIncome(payment.incomeId, db);
       }
     });
   },

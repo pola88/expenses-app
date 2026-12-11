@@ -6,7 +6,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const session = await requireHousehold();
   const householdId = session.user.householdId;
 
-  await ensureRecurringSynced(householdId);
+  await ensureRecurringSynced({ userId: session.user.id, householdId });
 
   return (
     <AppShell

@@ -1,5 +1,6 @@
 import { apiFetch } from '@/lib/fetch';
 import { categoryKeys, householdKey, movementKeys } from '@/lib/query-keys';
+import type { Scope } from '@/lib/scope';
 import { useQuery } from '@tanstack/react-query';
 import type {
   Category,
@@ -10,55 +11,55 @@ import type {
   RecurringType,
 } from '@/types/movement';
 
-export const useGetExpenses = (from: string, to: string) => {
+export const useGetExpenses = (from: string, to: string, scope: Scope) => {
   const { data: expenses = [], isLoading } = useQuery<MovementExpense[]>({
-    queryKey: movementKeys.month('expense', from),
+    queryKey: movementKeys.month('expense', scope, from),
     queryFn: () =>
-      apiFetch<MovementExpense[]>(`/api/expenses?from=${from}&to=${to}`).then((items) =>
-        items.map((e) => ({ ...e, type: 'expense' as const }))
+      apiFetch<MovementExpense[]>(`/api/expenses?from=${from}&to=${to}&scope=${scope}`).then(
+        (items) => items.map((e) => ({ ...e, type: 'expense' as const }))
       ),
   });
 
   return { expenses, isLoading };
 };
 
-export const useGetIncomes = (from: string, to: string) => {
+export const useGetIncomes = (from: string, to: string, scope: Scope) => {
   const { data: incomes = [], isLoading } = useQuery<MovementIncome[]>({
-    queryKey: movementKeys.month('income', from),
+    queryKey: movementKeys.month('income', scope, from),
     queryFn: () =>
-      apiFetch<MovementIncome[]>(`/api/incomes?from=${from}&to=${to}`).then((items) =>
-        items.map((i) => ({ ...i, type: 'income' as const }))
+      apiFetch<MovementIncome[]>(`/api/incomes?from=${from}&to=${to}&scope=${scope}`).then(
+        (items) => items.map((i) => ({ ...i, type: 'income' as const }))
       ),
   });
   return { incomes, isLoading };
 };
 
-const fetchExchanges = (query = '') =>
-  apiFetch<MovementExchange[]>(`/api/exchanges${query}`).then((items) =>
+const fetchExchanges = (query: string) =>
+  apiFetch<MovementExchange[]>(`/api/exchanges?${query}`).then((items) =>
     items.map((x) => ({ ...x, type: 'exchange' as const }))
   );
 
-export const useGetExchanges = (from: string, to: string) => {
+export const useGetExchanges = (from: string, to: string, scope: Scope) => {
   const { data: exchanges = [], isLoading } = useQuery<MovementExchange[]>({
-    queryKey: movementKeys.month('exchange', from),
-    queryFn: () => fetchExchanges(`?from=${from}&to=${to}`),
+    queryKey: movementKeys.month('exchange', scope, from),
+    queryFn: () => fetchExchanges(`from=${from}&to=${to}&scope=${scope}`),
   });
   return { exchanges, isLoading };
 };
 
-export const useGetAllExchanges = () => {
+export const useGetAllExchanges = (scope: Scope) => {
   const { data: exchanges = [], isLoading } = useQuery<MovementExchange[]>({
-    queryKey: movementKeys.all('exchange'),
-    queryFn: () => fetchExchanges(),
+    queryKey: movementKeys.list('exchange', scope),
+    queryFn: () => fetchExchanges(`scope=${scope}`),
   });
   return { exchanges, isLoading };
 };
 
-export const useGetRecurringTransactions = (type: RecurringType) => {
+export const useGetRecurringTransactions = (type: RecurringType, scope: Scope) => {
   const { data: templates = [], isLoading } = useQuery<RecurringTemplate[]>({
-    queryKey: movementKeys.templates(type),
+    queryKey: movementKeys.templates(type, scope),
     queryFn: () =>
-      apiFetch<RecurringTemplate[]>(`/api/${type}s?templates=true`).then((items) =>
+      apiFetch<RecurringTemplate[]>(`/api/${type}s?templates=true&scope=${scope}`).then((items) =>
         items.map((item) => ({ ...item, type }) as RecurringTemplate)
       ),
   });

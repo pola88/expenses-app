@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { dayOfMonth, todayInput } from '@/lib/date';
 import { AmountField } from './amount-field';
 import { RecurrenceFields } from './recurrence-fields';
+import { SharingFields } from './sharing-fields';
 
 export type IncomeFormValues = Omit<CreateIncomeInput, 'date'> & { date: string };
 
@@ -19,9 +20,20 @@ type Props = {
   editId?: string;
   initialValues?: IncomeFormValues;
   defaultRecurring?: boolean;
+  /** Starts as shared, e.g. when opened from the household view. */
+  defaultShared?: boolean;
+  /** Only who loaded it can change whether it is shared. */
+  scopeLocked?: boolean;
 };
 
-export function IncomeForm({ onSuccess, editId, initialValues, defaultRecurring = false }: Props) {
+export function IncomeForm({
+  onSuccess,
+  editId,
+  initialValues,
+  defaultRecurring = false,
+  defaultShared = false,
+  scopeLocked,
+}: Props) {
   const t = useTranslations('quickAdd.income');
   const tCommon = useTranslations('common');
 
@@ -38,14 +50,20 @@ export function IncomeForm({ onSuccess, editId, initialValues, defaultRecurring 
       isRecurring: defaultRecurring,
       recurringDay: defaultRecurring ? dayOfMonth(todayInput()) : undefined,
       date: todayInput(),
+      shared: defaultShared,
+      settled: false,
     },
   });
   const save = useSaveMovement<IncomeFormValues>('income', { editId, onSuccess });
-  const [currency, date, isRecurring, recurringDay] = watch([
+  const [currency, date, isRecurring, recurringDay, amount, shared, split, settled] = watch([
     'currency',
     'date',
     'isRecurring',
     'recurringDay',
+    'amount',
+    'shared',
+    'split',
+    'settled',
   ]);
 
   return (
@@ -79,6 +97,18 @@ export function IncomeForm({ onSuccess, editId, initialValues, defaultRecurring 
         }}
         error={errors.recurringDay?.message}
         startOpen={!!editId || defaultRecurring}
+      />
+      <SharingFields
+        kind="income"
+        amount={amount}
+        currency={currency}
+        value={{ shared, split, settled }}
+        onChange={(v) => {
+          setValue('shared', v.shared);
+          setValue('split', v.split);
+          setValue('settled', v.settled);
+        }}
+        scopeLocked={scopeLocked}
       />
       <Button type="submit" size="xl" disabled={save.isPending}>
         {save.isPending ? tCommon('saving') : editId ? t('saveChanges') : t('saveButton')}

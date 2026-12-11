@@ -1,18 +1,20 @@
 import { apiHandler, ok } from '@/lib/api';
 import { prisma } from '@/lib/prisma';
 import Decimal from 'decimal.js';
+import { parseScope, scopeWhere } from '@/lib/scope';
 
-export const GET = apiHandler(async (_, { householdId }) => {
+export const GET = apiHandler(async (req, ctx) => {
+  const where = scopeWhere(parseScope(new URL(req.url).searchParams.get('scope')), ctx);
   const now = new Date();
   const from = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 5, 1));
 
   const [incomes, expenses] = await Promise.all([
     prisma.income.findMany({
-      where: { householdId, isRecurring: false, date: { gte: from } },
+      where: { ...where, isRecurring: false, date: { gte: from } },
       select: { amount: true, currency: true, date: true },
     }),
     prisma.expense.findMany({
-      where: { householdId, isRecurring: false, date: { gte: from } },
+      where: { ...where, isRecurring: false, date: { gte: from } },
       select: { amount: true, currency: true, date: true },
     }),
   ]);

@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { telegramLinkRepository } from '@/repositories/telegram-link.repository';
 import { expenseService } from '@/services/expense.service';
 import { incomeService } from '@/services/income.service';
+import { linkCtx } from '@/lib/telegram/sharing';
 
 export const telegramLinkService = {
   async findByChatId(chatId: string) {
@@ -40,9 +41,9 @@ export const telegramLinkService = {
     const type = link.lastMovementType as 'expense' | 'income';
     try {
       if (type === 'expense') {
-        await expenseService.delete(link.lastMovementId, link.householdId);
+        await expenseService.delete(link.lastMovementId, linkCtx(link));
       } else {
-        await incomeService.delete(link.lastMovementId, link.householdId);
+        await incomeService.delete(link.lastMovementId, linkCtx(link));
       }
     } finally {
       // Clear the pointer even if delete failed (e.g. already removed from the web UI)

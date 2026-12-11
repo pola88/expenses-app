@@ -10,15 +10,18 @@ import { MovementList } from '@/components/movement/movement-list';
 import { PageContainer, PageHeader } from '@/components/page-header';
 import { RowsSkeleton } from '@/components/rows-skeleton';
 import { StatCards } from '@/components/stat-cards';
+import { ScopeSwitch } from '@/components/scope-switch';
 import { Pagination } from '@/components/ui/pagination';
 import { PAGE_SIZE } from '@/lib/constants';
 import { useExchangeTotals } from '@/lib/hooks/useExchangeTotals';
+import { useScope } from '@/lib/hooks/useScope';
 import { formatAmount, formatRate } from '@/lib/money';
 
 export default function CambiosPage() {
   const t = useTranslations('exchanges');
   const [page, setPage] = useState(0);
-  const { exchanges, isLoading } = useGetAllExchanges();
+  const { scope } = useScope();
+  const { exchanges, isLoading } = useGetAllExchanges(scope);
   const { sold, bought, averageRate } = useExchangeTotals(exchanges);
 
   const sorted = useMemo(
@@ -31,6 +34,8 @@ export default function CambiosPage() {
   return (
     <PageContainer>
       <PageHeader title={t('title')} action={<AddButton label={t('add')} type="exchange" />} />
+
+      <ScopeSwitch />
 
       {isLoading ? (
         <RowsSkeleton />

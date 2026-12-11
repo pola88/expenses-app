@@ -2,6 +2,7 @@ import Decimal from 'decimal.js';
 import { useTranslations } from 'next-intl';
 import { formatAmount, formatRate, formatShortAmount } from '@/lib/money';
 import type { Movement } from '@/types/movement';
+import { useCurrentUser } from '@/components/current-user-provider';
 
 type RowView = {
   icon: string;
@@ -15,8 +16,26 @@ type RowView = {
   amount: { value: string; short: string; currency: string; className: string };
 };
 
+/**
+ * "Hogar" / "Hogar · saldado" and the viewer's part, for a shared movement.
+ * Empty for a personal one.
+ */
+const useSharingMeta = (movement: Movement): string[] => {
+  const t = useTranslations('dashboard.movement');
+  const me = useCurrentUser().id;
+  if (movement.householdId === null) return [];
+
+  const label = movement.settled ? t('sharedSettled') : t('shared');
+  const mine = movement.shares.find((s) => s.userId === me);
+  if (!mine) return [label];
+  // For an exchange, the part of what was given
+  const amount = 'fromAmount' in mine ? mine.fromAmount : mine.amount;
+  return [label, t('yourPart', { amount: formatAmount(amount) })];
+};
+
 export const useRowView = (movement: Movement): RowView => {
   const t = useTranslations('dashboard.movement');
+  const sharing = useSharingMeta(movement);
 
   if (movement.type === 'exchange') {
     const { fromAmount, fromCurrency, toAmount, toCurrency } = movement;
@@ -25,7 +44,9 @@ export const useRowView = (movement: Movement): RowView => {
       icon: '⇄',
       iconClassName: 'bg-muted text-secondary-foreground',
       title: fromCurrency === 'USD' ? t('sellUsd') : t('buyUsd'),
-      meta: [`$1 = ${formatRate(movement.exchangeRate)}`, commission].filter(Boolean).join(' · '),
+      meta: [`$1 = ${formatRate(movement.exchangeRate)}`, commission, ...sharing]
+        .filter(Boolean)
+        .join(' · '),
       category: t('exchange'),
       amount: {
         value: `${formatAmount(fromAmount)} → ${formatAmount(toAmount)}`,
@@ -48,7 +69,9 @@ export const useRowView = (movement: Movement): RowView => {
           category: movement.category.name,
         }),
     title: movement.description || (isIncome ? t('income') : movement.category.name),
-    meta: movement.recurringSourceId ? t('recurring') : undefined,
+    meta:
+      [movement.recurringSourceId ? t('recurring') : '', ...sharing].filter(Boolean).join(' · ') ||
+      undefined,
     amount: {
       value: `${sign} ${formatAmount(movement.amount)}`,
       short: `${sign} ${formatShortAmount(movement.amount, movement.currency)}`,

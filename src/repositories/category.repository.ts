@@ -1,3 +1,4 @@
+import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 
 export const categoryRepository = {
@@ -5,13 +6,22 @@ export const categoryRepository = {
     return prisma.category.findMany({ where: { householdId }, orderBy: { name: 'asc' } });
   },
 
-  /** Categories with their expense count (excluding templates) for the period. */
-  findWithUsage(householdId: string, { from, to }: { from: Date; to: Date }) {
+  /**
+   * Categories with their count of expenses (excluding templates) for the period.
+   * Only counts the expenses in `access`, so other members' personal ones don't show.
+   */
+  findWithUsage(
+    householdId: string,
+    access: Prisma.ExpenseWhereInput,
+    { from, to }: { from: Date; to: Date }
+  ) {
     return prisma.category.findMany({
       where: { householdId },
       include: {
         _count: {
-          select: { expenses: { where: { isRecurring: false, date: { gte: from, lte: to } } } },
+          select: {
+            expenses: { where: { ...access, isRecurring: false, date: { gte: from, lte: to } } },
+          },
         },
       },
       orderBy: { name: 'asc' },

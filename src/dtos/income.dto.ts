@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { sharingFields } from './sharing.dto';
 
 const baseIncomeSchema = z.object({
   amount: z.string().regex(/^\d+(\.\d{1,2})?$/, 'Monto inválido'),
@@ -7,6 +8,7 @@ const baseIncomeSchema = z.object({
   date: z.coerce.date(),
   isRecurring: z.boolean().default(false),
   recurringDay: z.number().int().min(1).max(31).optional(),
+  ...sharingFields,
 });
 
 export const createIncomeSchema = baseIncomeSchema.refine(

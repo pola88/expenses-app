@@ -5,6 +5,7 @@ import { telegramLinkService } from '@/services/telegram-link.service';
 import { createExpenseSchema } from '@/dtos/expense.dto';
 import { formatMoney } from '@/lib/money';
 import { sendMessage } from '../client';
+import { linkCtx, takeSharedTag } from '../sharing';
 
 const AMOUNT_RE = /^(\d+(?:[.,]\d{1,2})?)\s+(.+)$/;
 
@@ -15,13 +16,13 @@ export async function handleGasto(link: TelegramLink, args: string) {
   if (!match) {
     await sendMessage(
       chatId,
-      'Formato: /gasto <monto> <categoría> [descripción]\nEj: /gasto 500 comida delivery'
+      'Formato: /gasto <monto> <categoría> [descripción] [#hogar]\nEj: /gasto 500 comida delivery\nCon #hogar se carga compartido, en partes iguales.'
     );
     return;
   }
 
   const amount = match[1].replace(',', '.');
-  const rest = match[2].trim();
+  const { shared, text: rest } = takeSharedTag(match[2]);
   const restLower = rest.toLowerCase();
 
   const categories = await categoryRepository.findByHousehold(link.householdId);
@@ -46,13 +47,14 @@ export async function handleGasto(link: TelegramLink, args: string) {
     date: new Date(),
     categoryId: category.id,
     isRecurring: false,
+    shared,
   });
 
-  const expense = await expenseService.create(input, link.householdId, link.userId);
+  const expense = await expenseService.create(input, linkCtx(link));
   await telegramLinkService.markLastMovement(link.userId, 'expense', expense.id);
 
   await sendMessage(
     chatId,
-    `✅ Gasto registrado: ${category.icon} ${category.name} — ${formatMoney(amount, 'ARS')}${description ? ` (${description})` : ''}\n\n¿Te equivocaste? Enviá /deshacer`
+    `✅ Gasto registrado: ${category.icon} ${category.name} — ${formatMoney(amount, 'ARS')}${description ? ` (${description})` : ''}${shared ? ' · 🏠 compartido' : ''}\n\n¿Te equivocaste? Enviá /deshacer`
   );
 }

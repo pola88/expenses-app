@@ -133,22 +133,34 @@ export const invoiceRepository = {
       currency: Currency;
       description: string;
       date: Date;
-      householdId: string;
       userId: string;
     },
     db: Db
   ) {
-    return db.income.create({ data });
+    // Personal income of the issuer: they are the one getting paid
+    return db.income.create({ data: { ...data, householdId: null } });
   },
 
-  deleteIncome(id: string, householdId: string, db: Db) {
-    return db.income.deleteMany({ where: { id, householdId } });
+  /** Deletes the income a payment created. The payment comes from the locked invoice. */
+  deleteIncome(id: string, db: Db) {
+    return db.income.deleteMany({ where: { id } });
   },
 
-  /** Actual incomes in that currency that are not linked to another payment. */
-  findLinkableIncomes(householdId: string, currency: Currency, db: Db = prisma, id?: string) {
+  /** Actual incomes in that currency, visible to the user, not linked to another payment. */
+  findLinkableIncomes(
+    access: Prisma.IncomeWhereInput,
+    currency: Currency,
+    db: Db = prisma,
+    id?: string
+  ) {
     return db.income.findMany({
-      where: { householdId, currency, isRecurring: false, invoicePayment: null, ...(id && { id }) },
+      where: {
+        ...access,
+        currency,
+        isRecurring: false,
+        invoicePayment: null,
+        ...(id && { id }),
+      },
       select: { id: true, amount: true, currency: true, description: true, date: true },
       orderBy: { date: 'desc' },
       take: 50,

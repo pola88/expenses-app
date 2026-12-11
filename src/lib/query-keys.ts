@@ -1,4 +1,5 @@
 import type { MovementType, RecurringType } from '@/types/movement';
+import type { Scope } from '@/lib/scope';
 
 /**
  * Wallet query keys. All hang from `wallet.all`, so an
@@ -6,16 +7,33 @@ import type { MovementType, RecurringType } from '@/types/movement';
  */
 export const walletKeys = {
   all: ['wallet'] as const,
-  balance: (householdId: string) => [...walletKeys.all, 'balance', householdId] as const,
-  month: (householdId: string, month: string | undefined) =>
-    [...walletKeys.all, 'month', householdId, month ?? 'current'] as const,
+  balance: (scope: Scope) => [...walletKeys.all, 'balance', scope] as const,
+  month: (scope: Scope, month: string | undefined) =>
+    [...walletKeys.all, 'month', scope, month ?? 'current'] as const,
 };
 
 /** Movement keys. Invalidating `all(type)` also refreshes their templates. */
 export const movementKeys = {
   all: (type: MovementType) => [`${type}s`] as const,
-  month: (type: MovementType, from: string) => [...movementKeys.all(type), from] as const,
-  templates: (type: RecurringType) => [...movementKeys.all(type), 'templates'] as const,
+  month: (type: MovementType, scope: Scope, from: string) =>
+    [...movementKeys.all(type), scope, from] as const,
+  list: (type: MovementType, scope: Scope) => [...movementKeys.all(type), scope] as const,
+  templates: (type: RecurringType, scope: Scope) =>
+    [...movementKeys.all(type), 'templates', scope] as const,
+};
+
+/** Dashboard charts. Invalidating `statsKeys.all` refreshes both. */
+export const statsKeys = {
+  all: ['stats'] as const,
+  categories: (scope: Scope, month: string | undefined) =>
+    [...statsKeys.all, 'categories', scope, month ?? 'current'] as const,
+  monthly: (scope: Scope) => [...statsKeys.all, 'monthly', scope] as const,
+};
+
+/** Debts between members and the settlements that pay them. They change together. */
+export const debtKeys = {
+  all: ['debts'] as const,
+  settlements: (from: string) => [...debtKeys.all, 'settlements', from] as const,
 };
 
 /** Invalidating `categoryKeys.all` also refreshes the usage count. */

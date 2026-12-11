@@ -6,13 +6,15 @@ import { useGetRecurringTransactions } from '@/actions/api-calls';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useRecurringSummary } from '@/lib/hooks/useRecurring';
+import { useScope } from '@/lib/hooks/useScope';
 import type { RecurringType } from '@/types/movement';
 import { RecurringPanel } from './recurring-panel';
 
 export const RecurringTransactions = ({ type }: { type: RecurringType }) => {
   const t = useTranslations('recurringTransaction');
   const [open, setOpen] = useState(false);
-  const { templates, isLoading } = useGetRecurringTransactions(type);
+  const { scope } = useScope();
+  const { templates, isLoading } = useGetRecurringTransactions(type, scope);
   const summary = useRecurringSummary(templates);
 
   if (isLoading) return <Skeleton className="h-14 rounded-xl" />;

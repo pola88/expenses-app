@@ -3,11 +3,14 @@ import { activityRepository } from '@/repositories/activity.repository';
 import { invoiceService } from '@/services/invoice.service';
 import { getWalletSummary } from '@/services/wallet.service';
 import { monthToParam } from '@/lib/month';
+import type { Ctx } from '@/lib/scope';
 
 type CurrencySummary = {
   ingresos: number;
   gastos: number;
   cambios: number;
+  /** Debts paid (−) and received (+) in the month. */
+  deudas: number;
   resultado: number;
   saldo: number;
 };
@@ -28,45 +31,35 @@ const PENDING_STATES = new Set(['issued', 'partial', 'overdue']);
  */
 const toApiAmount = (value: string) => new Decimal(value).toNumber();
 
-const ZERO: CurrencySummary = { ingresos: 0, gastos: 0, cambios: 0, resultado: 0, saldo: 0 };
-
-/** Summary for the public API. Without household, the same shape with everything in 0. */
-export async function getPublicSummary(
-  householdId: string | null,
-  month: Date
-): Promise<PublicSummary> {
-  const base = { month: monthToParam(month) };
-  if (!householdId) {
-    return {
-      ...base,
-      updated_at: null,
-      ars: ZERO,
-      usd: ZERO,
-      invoices_pendientes: { total: 0, vencidas: 0 },
-    };
-  }
-
+/**
+ * Summary for the public API: only the key owner's personal view (their real money, with the
+ * shared movements they loaded and their settled debts). Works without a household too.
+ */
+export async function getPublicSummary(ctx: Ctx, month: Date): Promise<PublicSummary> {
   const [wallet, invoices, lastDates] = await Promise.all([
-    getWalletSummary(householdId, month),
-    invoiceService.list(householdId),
-    activityRepository.lastCreatedAt(householdId),
+    getWalletSummary('personal', ctx, month),
+    ctx.householdId ? invoiceService.list(ctx.householdId) : [],
+    activityRepository.lastCreatedAt(ctx.userId),
   ]);
+  const balance = wallet.balance ?? { ARS: '0', USD: '0' };
 
   const currency = (c: 'ARS' | 'USD'): CurrencySummary => ({
     ingresos: toApiAmount(wallet.month.incomes[c]),
     gastos: toApiAmount(wallet.month.expenses[c]),
     cambios: toApiAmount(wallet.month.exchanges[c]),
+    deudas: toApiAmount(wallet.month.settlements[c]),
     resultado: toApiAmount(wallet.month.net[c]),
-    saldo: toApiAmount(wallet.balance[c]),
+    saldo: toApiAmount(balance[c]),
   });
 
-  const pending = invoices.filter((i) => PENDING_STATES.has(i.state));
+  // Only invoices the user issued
+  const pending = invoices.filter((i) => i.user.id === ctx.userId && PENDING_STATES.has(i.state));
   const updatedAt = lastDates
     .filter((d): d is Date => d !== null)
     .reduce<Date | null>((max, d) => (!max || d > max ? d : max), null);
 
   return {
-    ...base,
+    month: monthToParam(month),
     updated_at: updatedAt?.toISOString() ?? null,
     ars: currency('ARS'),
     usd: currency('USD'),

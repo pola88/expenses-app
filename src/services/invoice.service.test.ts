@@ -65,19 +65,24 @@ beforeEach(() => {
 });
 
 describe('pagos', () => {
+  const ctx = { userId: 'u2', householdId: 'h1' };
+
   it('rechaza un pago mayor a lo que falta', async () => {
     repo.findById.mockResolvedValue(record({ payments: [{ amount: '50' }] }));
-    await expect(invoiceService.addPayment('f1', payment, 'h1', 'u1')).rejects.toThrow('mayor');
+    await expect(invoiceService.addPayment('f1', payment, ctx)).rejects.toThrow('mayor');
     expect(repo.createPayment).not.toHaveBeenCalled();
   });
 
-  it('crea el ingreso con los datos de la factura', async () => {
+  it('crea el ingreso con los datos de la factura, personal del emisor', async () => {
     repo.createIncome.mockResolvedValue({ id: 'i1' });
-    await invoiceService.addPayment('f1', { ...payment, incomeMode: 'create' }, 'h1', 'u1');
-    expect(repo.createIncome.mock.calls[0][0]).toMatchObject({
+    // u2 registers the payment, but the invoice was issued by u1
+    await invoiceService.addPayment('f1', { ...payment, incomeMode: 'create' }, ctx);
+    expect(repo.createIncome.mock.calls[0][0]).toEqual({
       amount: '60',
       currency: 'USD',
-      householdId: 'h1',
+      description: expect.any(String),
+      date: payment.date,
+      userId: 'u1',
     });
     expect(repo.createPayment.mock.calls[0][0]).toMatchObject({
       incomeId: 'i1',
@@ -85,12 +90,17 @@ describe('pagos', () => {
     });
   });
 
-  it('rechaza un ingreso ajeno o ya usado, y lo busca en el household de la sesión', async () => {
+  it('rechaza un ingreso ajeno o ya usado: lo busca entre los que ve quien registra el pago', async () => {
     repo.findLinkableIncomes.mockResolvedValue([]);
     await expect(
-      invoiceService.addPayment('f1', { ...payment, incomeMode: 'link', incomeId: 'x' }, 'h1', 'u1')
+      invoiceService.addPayment('f1', { ...payment, incomeMode: 'link', incomeId: 'x' }, ctx)
     ).rejects.toThrow('no disponible');
-    expect(repo.findLinkableIncomes).toHaveBeenCalledWith('h1', 'USD', expect.anything(), 'x');
+    expect(repo.findLinkableIncomes).toHaveBeenCalledWith(
+      { OR: [{ householdId: 'h1' }, { userId: 'u2', householdId: null }] },
+      'USD',
+      expect.anything(),
+      'x'
+    );
   });
 
   it('no borra un ingreso que el pago no creó', async () => {

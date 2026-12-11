@@ -78,7 +78,8 @@
       "expenseRow": "Gastos",
       "exchangeRow": "Cambios",
       "incomes": "Ingresos ↑",
-      "expenses": "Gastos ↓"
+      "expenses": "Gastos ↓",
+      "settlementRow": "Deudas"
     },
     "byCategory": {
       "title": "Por categoría",
@@ -100,7 +101,10 @@
       "sellUsd": "Venta de dólares",
       "buyUsd": "Compra de dólares",
       "exchange": "Cambio",
-      "income": "Ingreso"
+      "income": "Ingreso",
+      "shared": "Hogar",
+      "sharedSettled": "Hogar · saldado",
+      "yourPart": "tu parte {amount}"
     },
     "pendingRecurring": {
       "title": "Ingresos del mes",
@@ -114,7 +118,8 @@
       "description": "Descripción",
       "category": "Categoría",
       "who": "Quién"
-    }
+    },
+    "householdMonth": "Lo compartido este mes"
   },
   "wallet": {
     "title": "Wallet"
@@ -365,6 +370,25 @@
       "date": "Fecha",
       "today": "Hoy, {date}",
       "change": "Cambiar"
+    },
+    "sharing": {
+      "share": "Compartir con el hogar",
+      "lockedNote": "Solo quien lo cargó puede cambiarlo",
+      "payerNote": {
+        "expense": "Lo pagaste vos: los demás te deben su parte.",
+        "income": "Lo cobraste vos: le debés su parte a cada uno.",
+        "exchange": "Lo hiciste vos: se reparte lo que diste y lo que recibiste."
+      },
+      "formerMember": "Ex miembro",
+      "percentOf": "Porcentaje de {name}",
+      "mustAddUp": "El reparto tiene que sumar 100% (ahora suma {total}%)",
+      "invalidPercent": "Cada porcentaje va de 0 a 100, con hasta 2 decimales",
+      "settled": "Ya está saldado",
+      "settledNote": {
+        "expense": "Los demás ya te pagaron su parte.",
+        "income": "Ya le pagaste su parte a cada uno.",
+        "exchange": "Ya se pagaron las partes entre ustedes."
+      }
     }
   },
   "recurringTransaction": {
@@ -534,5 +558,32 @@
       "deleteDescription": "La factura vuelve a deber ese monto.",
       "deleteIncome": "Borrar también el ingreso"
     }
+  },
+  "scope": {
+    "label": "Vista",
+    "personal": "Personal",
+    "household": "Hogar"
+  },
+  "debts": {
+    "title": "Deudas del hogar",
+    "allSettled": "Están al día: nadie le debe nada a nadie.",
+    "owesYou": "{name} te debe <b>{amount}</b>",
+    "youOwe": "Le debés <b>{amount}</b> a {name}",
+    "someone": "Alguien",
+    "settle": "Saldar",
+    "theyPaidTitle": "{name} te pagó",
+    "youPaidTitle": "Le pagaste a {name}",
+    "amount": "Monto",
+    "partialNote": "Podés saldar una parte: el resto queda como deuda.",
+    "date": "Fecha",
+    "save": "Registrar pago",
+    "saved": "Pago registrado",
+    "settlementsTitle": "Pagos de deudas del mes",
+    "youPaid": "Le pagaste a {name}",
+    "theyPaid": "{name} te pagó",
+    "linkedNote": "de un movimiento saldado",
+    "deleteTitle": "¿Eliminar el pago?",
+    "deleteDescription": "La deuda vuelve a quedar como estaba.",
+    "deleted": "Pago eliminado"
   }
 }

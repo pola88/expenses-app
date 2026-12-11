@@ -6,6 +6,8 @@ import { BarChart, Bar, XAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { Skeleton } from '@/components/ui/skeleton';
 import { apiFetch } from '@/lib/fetch';
 import { useCurrency } from '@/components/currency-provider';
+import { useScope } from '@/lib/hooks/useScope';
+import { statsKeys } from '@/lib/query-keys';
 
 type MonthStat = {
   month: string;
@@ -26,9 +28,11 @@ export function MonthlyEvolution() {
   const tDash = useTranslations('dashboard.monthSummary');
   const { currency } = useCurrency();
 
+  const { scope } = useScope();
+
   const { data = [], isLoading } = useQuery<MonthStat[]>({
-    queryKey: ['stats', 'monthly'],
-    queryFn: () => apiFetch<MonthStat[]>('/api/stats/monthly'),
+    queryKey: statsKeys.monthly(scope),
+    queryFn: () => apiFetch<MonthStat[]>(`/api/stats/monthly?scope=${scope}`),
   });
 
   const incomesLabel = tDash('incomes').replace(' ↑', '');

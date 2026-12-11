@@ -10,6 +10,7 @@ import { MovementList } from '@/components/movement/movement-list';
 import { PageContainer, PageHeader } from '@/components/page-header';
 import { RowsSkeleton } from '@/components/rows-skeleton';
 import { MyToggle } from '@/components/toggle';
+import { ScopeSwitch } from '@/components/scope-switch';
 import { RecurringTransactions } from '@/components/transactions/recurring-transactions';
 import { Totals } from '@/components/transactions/totals';
 import { MonthNavigator } from '@/components/ui/month-navigator';
@@ -17,6 +18,7 @@ import { Pagination } from '@/components/ui/pagination';
 
 import { PAGE_SIZE } from '@/lib/constants';
 import { useTransactions } from '@/lib/hooks/useTransactions';
+import { useScope } from '@/lib/hooks/useScope';
 import { parseMonthParam, monthBounds } from '@/lib/month';
 import type { FilterType, FilterCurrency } from '@/types/transaction-page';
 
@@ -34,9 +36,10 @@ export default function TransactionsPage() {
   const from = fromDate.toISOString();
   const to = toDate.toISOString();
 
-  const { expenses, isLoading: loadingE } = useGetExpenses(from, to);
-  const { incomes, isLoading: loadingI } = useGetIncomes(from, to);
-  const { exchanges, isLoading: loadingX } = useGetExchanges(from, to);
+  const { scope } = useScope();
+  const { expenses, isLoading: loadingE } = useGetExpenses(from, to, scope);
+  const { incomes, isLoading: loadingI } = useGetIncomes(from, to, scope);
+  const { exchanges, isLoading: loadingX } = useGetExchanges(from, to, scope);
 
   const isLoading = loadingE || loadingI || loadingX;
   const { movements, currencyFilters, typeFilters } = useTransactions({
@@ -66,6 +69,8 @@ export default function TransactionsPage() {
       <PageHeader title={t('title')} action={<AddButton />}>
         <MonthNavigator compact />
       </PageHeader>
+
+      <ScopeSwitch />
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
         <MyToggle
